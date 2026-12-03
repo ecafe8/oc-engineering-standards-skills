@@ -5,5 +5,5 @@
   "llmBaseUrl": "http://<host>:11434/v1",
   "llmModel": "<model>",
   // true:外部模型不可用时直接失败,不降级为 stub
-  "llmStrict": false,
+  "llmStrict": false
 }
