@@ -62,3 +62,21 @@
   - 配合能查看图像的模型效果最佳:技能会把自己的 SVG 草稿渲染成 PNG 自检后再展示。
   - 含 1400+ 参考 SVG,体积较大;工作流在"概念检查点"停下,确认方向后才产出完整套件。
 - 最近核实:2026-11
+
+### motion-prompt
+
+- 来源:[ecafe8/motion-prompt](https://github.com/ecafe8/motion-prompt)(fork 自 [showheyohtaki/motion-prompt](https://github.com/showheyohtaki/motion-prompt),原作者 Shohei Ohtaki;fork 已将画廊/安装/数据源链接指向本仓库,并新增简体中文画廊) · [在线画廊](https://ecafe8.github.io/motion-prompt/)
+- 许可证:MIT(使用元素代码时保留首行署名注释)
+- 适用场景:命名动效词典与挑选工作流。11 个 pack、264 个命名效果(动效图形、运镜、UI 组件、落地页效果、照片风格、艺术风格、幻灯片图表等),每条附动态样例、一句话语义和提示词示例。安装技能后说"打开 motion-prompt 库",在画廊勾选并 Send to AI,Agent 按项目实现方式(Canvas、Remotion、CSS、After Effects、视频生成提示词)移植所选效果;也支持按编号直接引用(如 #012)。
+- 与本仓库 `frontend-motion-standards` 互补:后者管动效规范与实现选择,motion-prompt 提供命名样例与参考代码。
+- 安装:
+
+  ```bash
+  npx skills add ecafe8/motion-prompt --skill motion-prompt
+  ```
+
+- 注意事项:
+  - 需要 Node.js 18+;脚本仅用标准库。数据源四级:fork Pages → fork raw → 上游两级兜底;数据本地缓存,可用 `MOTION_PROMPT_BASE` 指向本地克隆或其他数据源。
+  - `pick` 会在 127.0.0.1 启动临时监听接收画廊挑选结果,不上传项目内容。
+  - 画廊支持英/日/简体中文(语言按钮「简」);中文覆盖名称、含义、请求示例与 UI,spec/summary 无中文时回退英文。CLI 用 `--lang zh-Hans` 输出中文。名称清单另含繁体中文、西语。
+- 最近核实:2026-12
