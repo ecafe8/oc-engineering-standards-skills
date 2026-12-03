@@ -63,6 +63,26 @@
   - 含 1400+ 参考 SVG,体积较大;工作流在"概念检查点"停下,确认方向后才产出完整套件。
 - 最近核实:2026-11
 
+### lucian-uxui
+
+- 来源:[Seokwoooo/lucian-uxui](https://github.com/Seokwoooo/lucian-uxui)(技能仓库) · [Seokwoooo/lucian-uxui-prompt](https://github.com/Seokwoooo/lucian-uxui-prompt)(画廊与数据源) · [在线画廊](https://lucianlabs.dev/uxui-prompt/)
+- 许可证:MIT(移植元素时保留文件首行署名与许可注释)
+- 适用场景:480 个零依赖交互 UI 元素库(80 个 essentials:登录按钮、cookie 横幅、定价、FAQ、AI prompt box、mention picker 等;200 个网站区块与动效;200 个界面部件),27 个分类,全部支持亮/暗主题、指针/触摸/键盘输入和 reduced motion。安装后让 Agent"使用 lucian-uxui 技能"搭建页面,它会搜索库、只拉取所选元素,并移植到 React/Next、Vue、Svelte、Astro 或原生 HTML,把 `--ux-*` 颜色 token 映射到项目主题;也支持按编号引用画廊元素(如 #056)。
+- 与本仓库 `frontend-motion-standards`、`design-md` 互补:前者管动效规范与实现选择,后者提取项目设计 token;lucian-uxui 提供现成的交互元素样例与移植工作流。
+- 安装:
+
+  ```bash
+  npx skills add Seokwoooo/lucian-uxui --skill lucian-uxui
+  ```
+
+  Claude Code 也可用插件市场安装(`/plugin marketplace add Seokwoooo/lucian-uxui`),其他 Agent 的手动安装方式见仓库 README。
+
+- 注意事项:
+  - 需要 Node.js 18+ 和访问 `lucianlabs.dev` 的网络;失败时回退 `raw.githubusercontent.com`,无 Node 时 Agent 可用 curl。脚本仅用标准库。
+  - 数据为 CDN 静态文件:目录缓存 6 小时后按 ETag 重验证,元素按内容哈希缓存,离线时缓存仍可用;新增元素无需更新技能。CLI 只下载、不上传项目内容,可用 `LUCIAN_UXUI_BASE` 指向本地克隆或其他数据源。
+  - 元素文案仅英/韩双语(默认英语,按站点语言选择),无中文;移植后需自行本地化文案。
+- 最近核实:2026-12
+
 ### motion-prompt
 
 - 来源:[ecafe8/motion-prompt](https://github.com/ecafe8/motion-prompt)(fork 自 [showheyohtaki/motion-prompt](https://github.com/showheyohtaki/motion-prompt),原作者 Shohei Ohtaki;fork 已将画廊/安装/数据源链接指向本仓库,并新增简体中文画廊) · [在线画廊](https://ecafe8.github.io/motion-prompt/)
