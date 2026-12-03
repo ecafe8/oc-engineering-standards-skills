@@ -100,3 +100,42 @@
   - `pick` 会在 127.0.0.1 启动临时监听接收画廊挑选结果,不上传项目内容。
   - 画廊支持英/日/简体中文(语言按钮「简」);中文覆盖名称、含义、请求示例与 UI,spec/summary 无中文时回退英文。CLI 用 `--lang zh-Hans` 输出中文。名称清单另含繁体中文、西语。
 - 最近核实:2026-12
+
+### ffmpeg-skill
+
+- 来源:[kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) · [网站](https://kajisho5.github.io/ffmpeg-skill/)
+- 许可证:MIT
+- 适用场景:本地视频后期引擎。41 个类型化 FFmpeg 工具(剪切/拼接/去静音/时长与画幅适配/字幕与 karaoke/叠加/防抖/降噪/HDR→SDR/音频清理与 EBU R128 响度/多机位同步/平台导出模板),固定工作流 probe → 尽可能无损编辑 → check → verify(联系表供 Agent 自检);附 MCP server 与本地 review page(支持中文)。无云、无 API key,素材不出本机。
+- 安装:
+
+  ```bash
+  npx ffmpeg-skill setup   # 一步装 skill + FFmpeg + doctor 自检
+  # 或仅装 skill:
+  npx skills add kajisho5/ffmpeg-skill --skill ffmpeg-skill
+  ```
+
+- 注意事项:
+  - 需要 PATH 上有 ffmpeg/ffprobe、Python 3.10+(仅标准库);setup 安装器需 Node 16+。
+  - 语音转字幕(`--transcribe`)可选依赖本地语音引擎(faster-whisper 等),音频不上传;不装引擎其余功能照常。
+  - 不覆盖源文件;MCP 默认列 12 个核心工具,`FFMPEG_SKILL_MCP_FULL=1` 列全 41 个。
+  - 生态分工:本仓库是"手"(执行与测量),剪辑决策由调用方负责;与下一条 video-editing-skill 组成"引擎 + 类型化执行层"。
+- 最近核实:2026-12
+
+### video-editing-skill
+
+- 来源:[kajisho5/video-editing-skill](https://github.com/kajisho5/video-editing-skill)
+- 许可证:MIT
+- 适用场景:确定性、可验证的类型化剪辑执行层。接收 request JSON(sources/operations/outputs),校验后建操作图与源→时间线精确映射,把每步编译为 ffmpeg-skill 的类型化调用,在 workspace 边界内执行,验证输出并报告完整 provenance(sha256、probe、实际命令)。支持 TRIM/CUT/CONCAT(含转场与 stinger)/SPEED/FIT/FILL/RESIZE/OVERLAY/ROTATE/FREEZE/REVERSE/IMAGE_INSERT/CROP/CONDENSE/PUNCH_IN。不做决策、无 LLM、不接受 raw ffmpeg 命令或 filter 字符串。
+- 安装:
+
+  ```bash
+  git clone https://github.com/kajisho5/video-editing-skill.git
+  pip install -e video-editing-skill   # 提供 video-editing CLI
+  npx skills add kajisho5/video-editing-skill   # 安装根 SKILL.md
+  ```
+
+- 注意事项:
+  - 依赖上一条 ffmpeg-skill 的 checkout(≥0.10.0,经 `VIDEO_EDITING_FFMPEG_SKILL_DIR` 或默认路径定位)与 ffmpeg/ffprobe;Python ≥3.9,仅标准库。
+  - 工作流:`doctor` → `validate`/`plan`(dry run,不写媒体)→ `run`;失败给分类错误码,不留半成品文件。
+  - 不做剪辑决策、转录、字幕、调色或音频母带(属生态其他 skill);OVERLAY 仅静态图,视频层属 motion-graphics-skill。
+- 最近核实:2026-12
