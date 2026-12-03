@@ -1,6 +1,6 @@
 # AI Agent Engineering Standards Skills
 
-面向 AI Agent 的工程规范技能集合，覆盖 TypeScript、React、Next.js、移动端、后端、Cloudflare、Python 工具链、Monorepo 初始化和开发任务文档。
+面向 AI Agent 的工程规范技能集合，覆盖 TypeScript、React、Next.js、移动端、后端、Cloudflare、端到端测试、Python 工具链、Monorepo 初始化和开发任务文档。
 
 ## 技能列表
 
@@ -15,6 +15,7 @@
 | `apple-app-standards` | iOS、iPadOS、macOS、watchOS 原生 Swift/SwiftUI 应用、HIG 与 Liquid Glass、iPhone Duo 折叠屏适配、兼容性、系统 API、Apple Intelligence、Lint、测试与自动化测试、隐私与发布、macOS 官网分发与 Sparkle 更新 |
 | `hono-backend-standards` | Hono + TypeScript 后端、JWT、安全、API 契约、错误处理、Drizzle、日志和 Bun 测试 |
 | `tanstack-cloudflare-standards` | TanStack Start + Cloudflare Workers、文件路由、Server Functions、Vite 和 Worker 配置 |
+| `web-e2e-standards` | Playwright 端到端测试:专用测试数据库、外部依赖 stub 与真实服务切换、登录 fixture、web-first 断言、写入/审批不变量与提交前检查 |
 | `design-md` | 从项目源码或公开网站 URL 生成规范化 `DESIGN.md`，提取设计 token、配色、字体、间距、主题与组件样式 |
 | `development-tasks` | 创建和维护可追踪的开发任务文档、依赖、验收条件、进度与验证证据 |
 | `mise-standards` | mise 工具版本、环境变量、任务、锁文件及本地/CI/容器统一入口 |
@@ -51,6 +52,7 @@ npx skills add ecafe8/oc-engineering-standards-skills --skill mise-standards
 - 设计、实现或评审前端动效、页面过渡、加载反馈、滚动效果和微交互
 - 开发 iOS、iPadOS、macOS、watchOS 原生应用(Swift、SwiftUI、Xcode)
 - 开发 Hono 后端 API
+- 新增、修改或评审 Playwright e2e 用例及其支撑代码(配置、fixtures、support)
 - 管理 mise/uv 工具链，初始化 TypeScript + Python Monorepo
 - 创建、拆分或维护带验收证据的开发任务文档
 - 进行代码重构、架构设计或代码评审
@@ -71,7 +73,7 @@ typescript-standards
 └── hono-backend-standards
 ```
 
-TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`development-tasks`、`mise-standards`、`uv-standards`、`monorepo-bootstrap` 和 `design-md` 可独立使用；它们之间的交叉引用仅为可选补充，不是安装或运行前提。
+TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`development-tasks`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md` 和 `web-e2e-standards` 可独立使用；它们之间的交叉引用仅为可选补充，不是安装或运行前提。
 
 `monorepo-bootstrap` 在适用时可补充参考 mise 和 uv 维护规范，但自身包含初始化双工作区所需的核心指引。每个 Skill 的参考文件均随其目录存放，并通过相对路径引用。
 
@@ -88,6 +90,7 @@ skills/
 ├── hono-backend-standards/
 ├── apple-app-standards/
 ├── tanstack-cloudflare-standards/
+├── web-e2e-standards/
 ├── development-tasks/
 ├── mise-standards/
 ├── uv-standards/

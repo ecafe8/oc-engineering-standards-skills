@@ -1,0 +1,9 @@
+{
+  // 专用测试库地址,库名必须以 _e2e 结尾,不要指向开发库
+  "databaseUrl": "postgresql://user:password@localhost:5432/<app>_e2e",
+  // 外部 OpenAI 兼容服务(如局域网 Ollama)。删除本行则使用 stub
+  "llmBaseUrl": "http://<host>:11434/v1",
+  "llmModel": "<model>",
+  // true:外部模型不可用时直接失败,不降级为 stub
+  "llmStrict": false,
+}
