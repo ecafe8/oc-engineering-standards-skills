@@ -33,6 +33,13 @@
       "copy": "Copy code",
       "copied": "Copied"
     },
+    "diagram": {
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "reset": "Reset",
+      "close": "Close",
+      "hint": "Scroll to zoom · Drag to pan · Double-click to toggle · Esc to close"
+    },
     "groups": {
       "gettingStarted": "Getting Started",
       "resources": "Resources"
