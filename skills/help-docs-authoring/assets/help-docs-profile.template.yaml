@@ -1,0 +1,46 @@
+# help-docs-authoring 项目 profile 模板。
+# 初始化时复制为目标仓库的 help-docs-profile.yaml，再按探测结果填写。
+# 所有路径相对仓库根目录；不要写绝对路径。
+# 测试账号不写在这里：由 skill 询问用户后写入 help-docs-profile.secrets.yaml。
+
+name: <project-name>
+
+docs:
+  root: <文档站应用目录>
+  contentDir: <内容目录，如 src/content/docs>
+  manifest: <manifest 文件路径>
+  sourceLang: <源语言，如 zh>
+  langs: [<语言列表>]
+  frontmatter:
+    required: [title, description]
+    optional: [pageUrl, roles, draft]
+  roles: [delivery, business, strategy, shared]
+
+templates:
+  enabled: [task, reference, api]
+
+assets:
+  images: <图片目录，如 public/images>
+  imageFormat: webp
+  diagrams: <流程图目录，如 public/images/diagrams>
+  captures: <截图清单目录，如 captures>
+
+app:
+  productRepo: <功能源码所在应用目录，用于核对文案>
+  devUrl: <功能应用本地地址>
+  loginUrl: <登录地址，未知可省略，首次截图时确认>
+
+capture:
+  viewport: { width: 1440, height: 900 }
+  maxWidth: 1280
+  tmpDir: <临时目录，可省略则使用系统临时目录>
+
+commands:
+  test: <文档测试命令>
+  check: <lint + 类型检查命令>
+  build: <构建命令>
+  dev: <文档站 dev 命令>
+  devProduct: <功能应用 dev 命令，注意其依赖的后端服务>
+
+git:
+  gitattributesRequired: ["*.webp", "*.png", "*.jpg", "*.gif"]
