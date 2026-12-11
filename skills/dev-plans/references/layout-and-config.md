@@ -25,6 +25,10 @@ docs/
 ├── deferred/
 │   ├── README.md        # 延后登记簿:总表 + open/reopened 条目正文
 │   └── archive.md       # 已关闭条目的正文
+├── glossary/
+│   ├── README.md        # 名词解释入口:领域索引、易混淆词、已弃用术语
+│   ├── <领域>.md         # 产品语言术语,一个领域一个文件
+│   └── identifiers.md   # 代码标识(以代码为准)
 ├── experience/
 │   ├── README.md        # 经验索引:文章列表与按问题查询
 │   └── <主题>-guide.md  # 经验文档
@@ -38,6 +42,7 @@ docs/
 - 归档目录位于计划目录之内,巡检时必须排除它。
 - 延后登记簿是计划、缺陷、规则共用的唯一登记簿,不属于任何单一类别,因此放在 `docs/deferred/`。已有项目把登记簿放在其他路径或单文件时沿用,通过 `deferred` 字段指向即可。
 - 各文件的模板在本 skill 的 `assets/templates/`。
+- 术语表以目录为默认形态;已有单文件术语表的项目沿用,通过 `glossary` 字段指向即可,触及时再拆成目录。
 
 ## 项目配置块
 
@@ -51,6 +56,7 @@ dev-plans:
   plans: docs/plans
   archive: docs/plans/archive
   deferred: docs/deferred
+  glossary: docs/glossary
   bugs: docs/bugs
   bug-template: docs/bugs/TEMPLATE.md
   rules: docs/rules
@@ -73,6 +79,7 @@ dev-plans:
 | `bug-template` | 缺陷条目模板 | `<bugs>/TEMPLATE.md` |
 | `rules` | 规则文档根目录 | `docs/rules` |
 | `experience` | 经验文档根目录 | `docs/experience` |
+| `glossary` | 名词解释:目录(入口 `README.md`)或已有的单文件 | `docs/glossary` |
 | `agent-entry` | AI Agent 入口指令文件 | `AGENTS.md` |
 | `integrations` | 必须同步维护的外部登记表,每项含 `name`、`path`、`when` | 无 |
 | `checks` | 交付前必须执行的检查命令 | 无 |
@@ -80,8 +87,8 @@ dev-plans:
 ## 初始化(新仓库或首次引入)
 
 1. 向用户确认路径与上述字段,一次问清。
-2. 创建总览(含配置块与分组表)、延后登记簿(`assets/templates/deferred-README.md` 与 `deferred-archive.md`)、规则索引;启用缺陷跟进时创建 `docs/bugs/README.md`(`bugs-README.md`)并把 `bug.md` 复制为 `docs/bugs/TEMPLATE.md`。其余模板见 `assets/templates/`,规则索引见 `rules-docs.md`,总览模板见本文末尾。
-3. 在入口指令文件加入两处:一行索引(指向总览与规则索引),以及一句约束:"开始实质工作前读计划总览和延后登记簿,按规则索引加载适用的规则;延后、取消、改范围必须登记;计划完成后归档。"
+2. 创建总览(含配置块与分组表)、延后登记簿(`assets/templates/deferred-README.md` 与 `deferred-archive.md`)、规则索引、名词解释(`glossary-README.md`、`glossary-domain.md`、`glossary-identifiers.md`,先收录仓库里已有歧义的核心词,不求一次写全);启用缺陷跟进时创建 `docs/bugs/README.md`(`bugs-README.md`)并把 `bug.md` 复制为 `docs/bugs/TEMPLATE.md`。其余模板见 `assets/templates/`,规则索引见 `rules-docs.md`,总览模板见本文末尾。
+3. 在入口指令文件加入两处:一行索引(指向总览、规则索引与名词解释),以及一句约束:"开始实质工作前读计划总览和延后登记簿,按规则索引加载适用的规则,不确定的术语查名词解释;延后、取消、改范围必须登记;引入、改义或弃用术语时同步更新名词解释;计划完成后归档。"
 4. 把已有零散计划登记进总览:状态照抄原文并标注"待盘点",不迁移旧格式、不重写旧内容。
 
 ## front matter 字段
@@ -133,9 +140,11 @@ updated: 2026-01-01
 
 **延后登记簿**:`kind: register`、`updated`。
 
+**名词解释**:领域文件与入口为 `kind: glossary`,代码标识表为 `kind: glossary-identifiers`,均带 `updated`,详见 `glossary.md`。
+
 **总览**(计划总览、缺陷总览):`kind: tracker`、`updated`、`dev-plans` 配置块。
 
-`kind` 取值汇总:plan、checklist、ui-sketch、ui-components、design、verification、bug、register、tracker、rule、experience。项目已有的其他取值沿用,触及时再转换。
+`kind` 取值汇总:plan、checklist、ui-sketch、ui-components、design、verification、bug、register、tracker、rule、experience、glossary、glossary-identifiers。项目已有的其他取值沿用,触及时再转换。
 
 ## 旧文档转换(触及即转换)
 

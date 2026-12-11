@@ -29,6 +29,7 @@
 
 - 计划目录里的所有附件(`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`verification.md`)随计划整体归档。其中仍被代码、规则或入口文件引用的规范性内容(例如长期有效的组件约束),按"分流"迁入规则目录。
 - **关联项核对**:归档前检查关联的缺陷(`plan` 字段指向本计划)与延后条目:缺陷状态不因计划归档而改变,延后条目的来源路径改为归档路径;已关闭的延后条目按 `deferred-register.md` 移入 `archive.md`。
+- **术语核对**:按 `glossary.md` 检查计划引入的术语已入表;随计划取消的转入已弃用节;术语表里指向该计划的链接改为归档路径。
 - **中途取消**:`status: dropped`、`outcome: dropped`,写明原因,同样归档。仍想保留的构想登记为延后条目。
 - **被取代**:front matter 写 `superseded-by`,新计划写 `supersedes`,旧计划归档。
 - **重开**:不把归档目录移回。新建计划,在背景里引用归档路径,并说明沿用与改变了什么。
