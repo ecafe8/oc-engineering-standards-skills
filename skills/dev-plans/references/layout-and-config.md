@@ -8,13 +8,23 @@
 docs/
 ├── plans/
 │   ├── README.md        # 总览(tracker):所有计划一行一项,含配置块
-│   ├── deferred.md      # 延后登记簿
 │   ├── <slug>/          # 一个计划一个目录
-│   │   ├── plan.md
-│   │   ├── checklist.md # L 规模才拆出
-│   │   └── …            # 设计、草图等附件
+│   │   ├── plan.md          # 必选
+│   │   ├── checklist.md     # 任务超过约 10 项或跨阶段时拆出
+│   │   ├── ui-sketches.md   # 涉及界面时
+│   │   ├── ui-components.md # 涉及组件选型或约束时
+│   │   ├── design.md        # 可选:架构、流程、数据模型
+│   │   └── verification.md  # 可选:多环境验证矩阵
 │   └── archive/         # 已完成、已取消或历史文档(不再维护)
 │       └── <slug>/
+├── bugs/
+│   ├── README.md        # 缺陷总览(tracker)
+│   ├── TEMPLATE.md      # 新建条目时复制的模板
+│   ├── BUG-001-<slug>.md
+│   └── archive/
+├── deferred/
+│   ├── README.md        # 延后登记簿:总表 + open/reopened 条目正文
+│   └── archive.md       # 已关闭条目的正文
 ├── experience/
 │   ├── README.md        # 经验索引:文章列表与按问题查询
 │   └── <主题>-guide.md  # 经验文档
@@ -26,6 +36,8 @@ docs/
 - 目录与文件名用 kebab-case,`<slug>` 描述目标而非日期。
 - 总览的"入口文件"列允许指向非 `plan.md` 的文件,以兼容已有目录。
 - 归档目录位于计划目录之内,巡检时必须排除它。
+- 延后登记簿是计划、缺陷、规则共用的唯一登记簿,不属于任何单一类别,因此放在 `docs/deferred/`。已有项目把登记簿放在其他路径或单文件时沿用,通过 `deferred` 字段指向即可。
+- 各文件的模板在本 skill 的 `assets/templates/`。
 
 ## 项目配置块
 
@@ -38,7 +50,9 @@ updated: 2026-01-01
 dev-plans:
   plans: docs/plans
   archive: docs/plans/archive
-  deferred: docs/plans/deferred.md
+  deferred: docs/deferred
+  bugs: docs/bugs
+  bug-template: docs/bugs/TEMPLATE.md
   rules: docs/rules
   agent-entry: AGENTS.md
   integrations:
@@ -54,7 +68,9 @@ dev-plans:
 |---|---|---|
 | `plans` | 计划根目录 | `docs/plans` |
 | `archive` | 归档目录 | `<plans>/archive` |
-| `deferred` | 延后登记簿 | `<plans>/deferred.md` |
+| `deferred` | 延后登记簿:目录(入口 `README.md`,归档 `archive.md`)或单个文件 | `docs/deferred` |
+| `bugs` | 缺陷根目录 | `docs/bugs` |
+| `bug-template` | 缺陷条目模板 | `<bugs>/TEMPLATE.md` |
 | `rules` | 规则文档根目录 | `docs/rules` |
 | `experience` | 经验文档根目录 | `docs/experience` |
 | `agent-entry` | AI Agent 入口指令文件 | `AGENTS.md` |
@@ -64,7 +80,7 @@ dev-plans:
 ## 初始化(新仓库或首次引入)
 
 1. 向用户确认路径与上述字段,一次问清。
-2. 创建总览(含配置块与分组表)、延后登记簿、规则索引。模板见 `deferred-register.md`、`rules-docs.md` 与本文末尾。
+2. 创建总览(含配置块与分组表)、延后登记簿(`assets/templates/deferred-README.md` 与 `deferred-archive.md`)、规则索引;启用缺陷跟进时创建 `docs/bugs/README.md`(`bugs-README.md`)并把 `bug.md` 复制为 `docs/bugs/TEMPLATE.md`。其余模板见 `assets/templates/`,规则索引见 `rules-docs.md`,总览模板见本文末尾。
 3. 在入口指令文件加入两处:一行索引(指向总览与规则索引),以及一句约束:"开始实质工作前读计划总览和延后登记簿,按规则索引加载适用的规则;延后、取消、改范围必须登记;计划完成后归档。"
 4. 把已有零散计划登记进总览:状态照抄原文并标注"待盘点",不迁移旧格式、不重写旧内容。
 
@@ -77,6 +93,7 @@ dev-plans:
 ```yaml
 ---
 title: 简短标题
+kind: plan
 status: draft            # draft | confirmed | active | done | paused | dropped
 updated: 2026-01-01
 size: M                  # M | L
@@ -97,11 +114,28 @@ outcome: null            # 归档时的结果:done | dropped
 | paused | 已暂缓,重启条件见登记簿 |
 | dropped | 已取消或废弃 |
 
+**计划附件**(`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`verification.md`):
+
+```yaml
+---
+title: 简短标题
+kind: checklist          # checklist | ui-sketch | ui-components | design | verification
+plan: ./plan.md
+updated: 2026-01-01
+---
+```
+
+附件不带 `status`,计划状态只在 `plan.md`。
+
+**缺陷**:`kind: bug`、`id`、`status`、`severity`、`updated`,另有 `found-in`、`fixed-in`、`plan`、`deferred`,详见 `bug-tracking.md`。
+
 **规则文档**:`kind: rule`、`status: current | draft | retired`、`scope`、`enforced-by`、`updated`,详见 `rules-docs.md`。
 
 **延后登记簿**:`kind: register`、`updated`。
 
-**总览**:`kind: tracker`、`updated`、`dev-plans` 配置块。
+**总览**(计划总览、缺陷总览):`kind: tracker`、`updated`、`dev-plans` 配置块。
+
+`kind` 取值汇总:plan、checklist、ui-sketch、ui-components、design、verification、bug、register、tracker、rule、experience。项目已有的其他取值沿用,触及时再转换。
 
 ## 旧文档转换(触及即转换)
 
@@ -112,17 +146,23 @@ outcome: null            # 归档时的结果:done | dropped
 路径用配置值替换;以下为 POSIX 工具写法,有 `rg` 时可等价替换。
 
 ```bash
-# 各计划状态(排除归档)
+# 各计划状态(排除归档;附件没有 status,不会出现)
 grep -rn "^status:" <plans> --include=*.md --exclude-dir=archive
 
-# 缺少 front matter 状态的计划文档
-grep -rL "^status:" <plans> --include=*.md --exclude-dir=archive
+# 缺少 status 的计划入口(只检查 plan.md,附件不带 status;入口非 plan.md 的旧计划另行检查)
+find <plans> -name plan.md -not -path '*/archive/*' -exec grep -L "^status:" {} +
+
+# 附件缺少 plan 回链或回链失效(人工核对输出的路径是否存在)
+grep -rn "^plan:" <plans> --include=*.md --exclude-dir=archive
 
 # 已完成但尚未归档
 grep -rln "^status: done" <plans> --include=*.md --exclude-dir=archive
 
-# 延后条目
-grep -n "^### DEF-" <deferred>
+# 延后条目(目录形式用 <deferred>/README.md,单文件形式用该文件)
+grep -n "^### DEF-" <deferred>/README.md
+
+# 缺陷条目状态与其延后链接
+grep -rn "^status:\|^deferred:" <bugs> --include=BUG-*.md --exclude-dir=archive
 
 # 移动或归档后,查找旧路径的残留引用
 grep -rn "<旧路径>" . --include=*.md --include=*.ts --include=*.tsx --include=*.json \
@@ -141,7 +181,7 @@ dev-plans:
 
 # 计划总览
 
-本表是计划清单的唯一入口。状态以各计划 front matter 为准;延后事项见 [deferred.md](./deferred.md);规则文档见 [规则索引](./<规则索引路径>)。
+本表是计划清单的唯一入口。状态以各计划 front matter 为准;延后事项见 [延后登记簿](<延后登记簿路径>);缺陷见 [缺陷登记](<缺陷总览路径>);规则文档见 [规则索引](./<规则索引路径>)。
 
 ## 进行中
 
