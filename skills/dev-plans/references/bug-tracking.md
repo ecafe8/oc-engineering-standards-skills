@@ -16,12 +16,15 @@
 docs/bugs/
   README.md              # 总览表:唯一入口(模板 assets/templates/bugs-README.md)
   TEMPLATE.md            # 新建条目时复制的模板(初始内容取自 assets/templates/bug.md)
-  BUG-001-<slug>.md      # 每个缺陷一个文件
-  archive/               # 批量收尾时移入已关闭的缺陷
+  <app>-<hash>/          # 每个应用一个缺陷目录,命名规则见 layout-and-config.md
+    BUG-001-<slug>.md    # 每个缺陷一个文件
+  archive/               # 批量收尾时移入已关闭的缺陷(保留 <app>-<hash>/ 子目录)
 ```
 
-- 编号 `BUG-NNN`,三位递增,不复用,不带日期。
+- 编号 `BUG-NNN`,三位递增,全仓库不复用,不带日期,与目录名无关。
+- 缺陷归属的应用目录为 `<app>-<hash>`:同一应用的缺陷放入同一目录;新应用首次出现时新建目录并生成 hash。
 - 文件名用 `BUG-NNN-<kebab-case 简述>.md`。
+- 条目 front matter 增加 `app: <app>` 字段,与所在目录一致。
 - 条目模板只有一份:项目的 `TEMPLATE.md`。初始化时从 skill 复制,之后以项目副本为准;skill 模板更新不自动覆盖项目副本。
 - front matter 字段:
 

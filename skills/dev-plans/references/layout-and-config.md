@@ -8,7 +8,7 @@
 docs/
 ├── plans/
 │   ├── README.md        # 总览(tracker):所有计划一行一项,含配置块
-│   ├── <slug>/          # 一个计划一个目录
+│   ├── <app>-<hash>/    # 一个计划一个目录(命名规则见下文"目录命名")
 │   │   ├── plan.md          # 必选
 │   │   ├── checklist.md     # 任务超过约 10 项或跨阶段时拆出
 │   │   ├── ui-sketches.md   # 涉及界面时
@@ -16,11 +16,12 @@ docs/
 │   │   ├── design.md        # 可选:架构、流程、数据模型
 │   │   └── verification.md  # 可选:多环境验证矩阵
 │   └── archive/         # 已完成、已取消或历史文档(不再维护)
-│       └── <slug>/
+│       └── <app>-<hash>/
 ├── bugs/
 │   ├── README.md        # 缺陷总览(tracker)
 │   ├── TEMPLATE.md      # 新建条目时复制的模板
-│   ├── BUG-001-<slug>.md
+│   └── <app>-<hash>/    # 一个应用一个缺陷目录
+│       └── BUG-001-<slug>.md
 │   └── archive/
 ├── deferred/
 │   ├── README.md        # 延后登记簿:总表 + open/reopened 条目正文
@@ -38,6 +39,12 @@ docs/
 ```
 
 - 目录与文件名用 kebab-case,`<slug>` 描述目标而非日期。
+- 目录命名(计划目录、缺陷目录):`<app>-<hash>`。
+  - `<app>` 是 `apps/` 下的项目目录名(如 `server-agents`、`web-agent-orchestration`)。跨应用的计划取主要受影响的应用,其余写入 front matter 的 `apps` 字段。
+  - `<hash>` 是新建时生成的 8 位十六进制串,例如 `openssl rand -hex 4`,同一目录内不得重复。
+  - 名称一经创建不再改变,包括归档时;链接与引用依赖它。不改动已有的旧目录,触及时再转换。
+  - 计划 front matter 增加 `app: <app>` 字段,与目录名保持一致。
+- 缺陷编号 `BUG-NNN` 不受目录命名影响,全仓库唯一。
 - 总览的"入口文件"列允许指向非 `plan.md` 的文件,以兼容已有目录。
 - 归档目录位于计划目录之内,巡检时必须排除它。
 - 延后登记簿是计划、缺陷、规则共用的唯一登记簿,不属于任何单一类别,因此放在 `docs/deferred/`。已有项目把登记簿放在其他路径或单文件时沿用,通过 `deferred` 字段指向即可。
@@ -101,6 +108,7 @@ dev-plans:
 ---
 title: 简短标题
 kind: plan
+app: server-agents       # 目录所属应用,与目录名 <app>-<hash> 一致
 status: draft            # draft | confirmed | active | done | paused | dropped
 updated: 2026-01-01
 size: M                  # M | L

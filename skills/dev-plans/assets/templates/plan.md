@@ -1,6 +1,7 @@
 ---
 title: <简短标题>
 kind: plan
+app: <apps 下的项目目录名>
 status: draft
 updated: <日期>
 size: M

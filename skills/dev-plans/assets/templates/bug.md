@@ -1,6 +1,7 @@
 ---
 kind: bug
 id: BUG-NNN
+app: <apps 下的项目目录名>
 status: open
 severity: S2
 updated: YYYY-MM-DD

@@ -47,8 +47,9 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 
 1. 先看延后登记簿与总览:避免重复立项,并检查是否有延后项的重启条件已经满足。
 2. 按规则索引加载与本任务相关的规则文档。
-3. 用 `assets/templates/plan.md` 建文档(其余附件按 `plan-template.md` 的触发条件创建)。未决事项写成状态为 open 的决策并标明待谁确认;未知写"待确认",不编造事实。
-4. 在总览登记一行,并同步项目声明的 `integrations`。
+3. 确定目录名:`<app>-<hash>`,`<app>` 为 `apps/` 下的项目目录名,`<hash>` 为新生成的 8 位十六进制串(如 `openssl rand -hex 4`),规则见 `layout-and-config.md`。在 `docs/plans/` 下创建该目录,计划 front matter 写入 `app`。
+4. 用 `assets/templates/plan.md` 建文档(其余附件按 `plan-template.md` 的触发条件创建)。未决事项写成状态为 open 的决策并标明待谁确认;未知写"待确认",不编造事实。
+5. 在总览登记一行(含目录名),并同步项目声明的 `integrations`。
 
 ### B. 决策与修订
 
