@@ -19,6 +19,7 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 - `references/rules-docs.md`:规则文档的定位、写法、变更流程。
 - `references/experience-docs.md`:经验文档的收录条件、写法、索引维护与晋升为规则的流程。
 - `references/bug-tracking.md`:缺陷登记的目录、编号、严重度、状态流转、升级为计划与归档。
+- `references/minimal-solution.md`:选型前的最小方案台阶(是否需要、复用、标准库、平台原生、已安装依赖、一行搞定),以及不可省略的边界。
 - `references/glossary.md`:名词解释目录的结构、词条与锚点写法、自动整理的触发场景、检查脚本。
 - `assets/templates/`:可直接复制的模板:`plan.md`、`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`bug.md`、`bugs-README.md`、`deferred-README.md`、`deferred-archive.md`、`glossary-README.md`、`glossary-domain.md`、`glossary-identifiers.md`。
 - `scripts/check-glossary.sh`:术语表检查脚本(front matter、锚点唯一、代码标识来源、链接、已弃用术语残留)。
@@ -48,8 +49,9 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 1. 先看延后登记簿与总览:避免重复立项,并检查是否有延后项的重启条件已经满足。
 2. 按规则索引加载与本任务相关的规则文档。
 3. 确定目录名:`<app>-<hash>`,`<app>` 为 `apps/` 下的项目目录名,`<hash>` 为新生成的 8 位十六进制串(如 `openssl rand -hex 4`),规则见 `layout-and-config.md`。在 `docs/plans/` 下创建该目录,计划 front matter 写入 `app`。
-4. 用 `assets/templates/plan.md` 建文档(其余附件按 `plan-template.md` 的触发条件创建)。未决事项写成状态为 open 的决策并标明待谁确认;未知写"待确认",不编造事实。
-5. 在总览登记一行(含目录名),并同步项目声明的 `integrations`。
+4. 确定实现方案前按 `minimal-solution.md` 过一遍台阶,选型结果写入决策行。
+5. 用 `assets/templates/plan.md` 建文档(其余附件按 `plan-template.md` 的触发条件创建)。未决事项写成状态为 open 的决策并标明待谁确认;未知写"待确认",不编造事实。
+6. 在总览登记一行(含目录名),并同步项目声明的 `integrations`。
 
 ### B. 决策与修订
 
