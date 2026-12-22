@@ -16,7 +16,7 @@
 docs/bugs/
   README.md              # 总览表:唯一入口(模板 assets/templates/bugs-README.md)
   TEMPLATE.md            # 新建条目时复制的模板(初始内容取自 assets/templates/bug.md)
-  <app>-<hash>/          # 每个应用一个缺陷目录,命名规则见 layout-and-config.md
+  <app>-<hash>/          # 每个应用一个缺陷目录,命名规则见 layout-and-config.md 的"缺陷目录命名"
     BUG-001-<slug>.md    # 每个缺陷一个文件
   archive/               # 批量收尾时移入已关闭的缺陷(保留 <app>-<hash>/ 子目录)
 ```

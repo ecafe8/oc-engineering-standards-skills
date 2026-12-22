@@ -8,7 +8,7 @@
 docs/
 ├── plans/
 │   ├── README.md        # 总览(tracker):所有计划一行一项,含配置块
-│   ├── <app>-<hash>/    # 一个计划一个目录(命名规则见下文"目录命名")
+│   ├── <slug>-<hash>/   # 一个计划一个目录(命名规则见下文"目录命名")
 │   │   ├── plan.md          # 必选
 │   │   ├── checklist.md     # 任务超过约 10 项或跨阶段时拆出
 │   │   ├── ui-sketches.md   # 涉及界面时
@@ -16,7 +16,7 @@ docs/
 │   │   ├── design.md        # 可选:架构、流程、数据模型
 │   │   └── verification.md  # 可选:多环境验证矩阵
 │   └── archive/         # 已完成、已取消或历史文档(不再维护)
-│       └── <app>-<hash>/
+│       └── <slug>-<hash>/
 ├── bugs/
 │   ├── README.md        # 缺陷总览(tracker)
 │   ├── TEMPLATE.md      # 新建条目时复制的模板
@@ -39,11 +39,14 @@ docs/
 ```
 
 - 目录与文件名用 kebab-case,`<slug>` 描述目标而非日期。
-- 目录命名(计划目录、缺陷目录):`<app>-<hash>`。
-  - `<app>` 是 `apps/` 下的项目目录名(如 `server-agents`、`web-agent-orchestration`)。跨应用的计划取主要受影响的应用,其余写入 front matter 的 `apps` 字段。
+- 计划目录命名,按仓库 `apps/` 下的项目数量决定;上面布局中按单应用书写:
+  - 只有一个项目(或没有 `apps/`):`<slug>-<hash>`,如 `chapter-edit-review-3f9a1c2e`。
+  - 有多个项目:`<app>-<slug>-<hash>`,`<app>` 是 `apps/` 下的项目目录名。跨应用的计划取主要受影响的应用,其余写入 front matter 的 `apps` 字段。
+  - `<slug>` 用 2–4 个词说明功能或目标,让人只看目录列表就能区分计划;不用项目名代替,也不用单独看不出对象的词(如 `update`、`optimize`)。
   - `<hash>` 是新建时生成的 8 位十六进制串,例如 `openssl rand -hex 4`,同一目录内不得重复。
-  - 名称一经创建不再改变,包括归档时;链接与引用依赖它。不改动已有的旧目录,触及时再转换。
-  - 计划 front matter 增加 `app: <app>` 字段,与目录名保持一致。
+  - 名称一经创建不再改变,包括归档时;链接与引用依赖它。不改动已有的旧目录,触及时再转换。仓库从单应用变为多应用时,旧目录也不改名。
+  - 计划 front matter 写 `app: <app>` 字段,单应用仓库同样填写。
+- 缺陷目录命名:`<app>-<hash>`,按应用归类,`<hash>` 的生成方式同上。
 - 缺陷编号 `BUG-NNN` 不受目录命名影响,全仓库唯一。
 - 总览的"入口文件"列允许指向非 `plan.md` 的文件,以兼容已有目录。
 - 归档目录位于计划目录之内,巡检时必须排除它。
@@ -108,7 +111,7 @@ dev-plans:
 ---
 title: 简短标题
 kind: plan
-app: server-agents       # 目录所属应用,与目录名 <app>-<hash> 一致
+app: server-agents       # 计划所属应用;多应用仓库与目录名中的 <app> 一致
 status: draft            # draft | confirmed | active | done | paused | dropped
 updated: 2026-01-01
 size: M                  # M | L
