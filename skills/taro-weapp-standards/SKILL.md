@@ -14,7 +14,7 @@ description: Taro 与微信小程序应用规范:框架入口文件(app.tsx、ap
 - 可复用组件、hooks 和工具以 kebab-case 目录组织,入口为 `index.ts` 或 `index.tsx`。
 - 导出的 React 组件名使用 PascalCase;hooks、函数和变量使用 camelCase;文件和目录名保持 kebab-case。
 - 页面和组件命名必须与 `app.config.ts`、路由配置以及平台专用配置保持一致。
-- 使用工作区别名(如 `@workspace/shared/*`)导入包;避免使用未在 TypeScript 和 Taro 打包器中配置的临时别名。
+- 在 Monorepo 中使用已配置的工作区别名(如 `@workspace/shared/*`)导入共享包;独立 Taro 仓库使用项目根目录 `tsconfig.json` 与仓库已配置的别名,避免使用未在 TypeScript 和 Taro 打包器中配置的临时别名或不存在的 `@workspace/*` 别名。
 
 ## 微信小程序兼容
 
@@ -24,7 +24,7 @@ description: Taro 与微信小程序应用规范:框架入口文件(app.tsx、ap
 
 ## TypeScript 与校验
 
-- 页面模块必须在 `apps/mp/tsconfig.json` 下保持类型安全。
+- 页面模块必须在对应 `tsconfig.json` 下保持类型安全(Monorepo 场景为 `apps/mp/tsconfig.json`,独立 Taro 仓库为项目根目录 `tsconfig.json`)。
 - 修改页面目录、别名、`app.config.ts` 或打包器配置后,运行 Taro 类型检查。
 - 修改页面名称或路由配置后,还必须验证微信小程序构建,因为仅靠 TypeScript 解析无法校验 Taro 页面发现。
 - 检查 package scripts 确定实际命令,不要假设命令名称。

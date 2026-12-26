@@ -28,13 +28,13 @@ description: TypeScript/JavaScript 通用编码规范:语言与设计、命名�
 
 ## 命名方式
 
-- 使用 文件夹 + index.ts|tsx 创建并命名文件:`[功能模块名]/index.ts`
-- 使用 kebab-case 命名法,例如:`file-api/index.ts`
-- 使用 kebab-case 命名组件目录,例如:`custom-component/index.tsx`;导出的 React 组件名使用 PascalCase
+- 文件和目录统一使用 kebab-case 命名法
+- 多文件模块、业务域(`modules/<domain>/index.ts`)或带附属子文件的复杂组件使用 `目录 + index.ts|tsx` 组织,例如:`file-api/index.ts`、`custom-component/index.tsx`;单一职责的独立模块或组件可直接使用 `kebab-case.ts|tsx`(例如:`user-store.ts`、`stats-card.tsx`、`error-handler.ts`)
+- 导出的 React 组件名使用 PascalCase
 - 使用 PascalCase 命名类和接口,例如:`class UserProfile {}`
 - 使用 camelCase 命名变量和函数,例如:`const userName = 'Alice'; function getUserName() {}`
 - 使用 ALL_CAPS 命名常量,例如:`const API_URL = 'https://api.example.com';`
-- 使用 _ 前缀命名私有成员,例如:`private _userId: string;`
+- 私有成员优先使用 TypeScript `private` 或原生 `#field`(常规 `camelCase` 即可),仅在需要与同名公开 getter 区分或沿用仓库既有约定时才加 `_` 前缀
 
 ## 目录职责与单向依赖(新代码必须遵守)
 
@@ -47,6 +47,7 @@ description: TypeScript/JavaScript 通用编码规范:语言与设计、命名�
 - 所有新代码都使用 TypeScript
 - 在可行的情况下遵循函数式编程原则
 - 使用接口定义数据结构和类型
+- 固定常量取值集合优先使用字面量联合类型或 `as const` 对象(仅在与仓库既有代码或外部协议对齐时才使用 TypeScript `enum`)
 - 优先使用不可变数据(const、readonly)
 - 使用可选链(?.)和空值合并(??)运算符
 - 所有函数都需要定义输入参数类型和返回值类型
@@ -68,6 +69,6 @@ description: TypeScript/JavaScript 通用编码规范:语言与设计、命名�
 
 - 使用 JSDoc 注释函数和类,提供类型信息和使用说明;不添加仅复述代码的注释
 - 使用 Biome 作为代码格式化工具,确保代码风格一致(仓库已配置其他格式器、检查器时,沿用仓库配置)
-- 使用 Git 进行版本控制,遵循 Git Flow 工作流程
+- 使用 Git 进行版本控制,遵循仓库既定的分支与提交规范(如 Trunk-based / GitHub Flow 等),未经要求不强套传统 Git Flow 多分支模型
 - 使用单元测试框架编写测试用例,确保代码质量和可靠性
 - 修改后运行仓库配置的类型检查、lint、测试等校验命令,并优先使用仓库中已有的脚本

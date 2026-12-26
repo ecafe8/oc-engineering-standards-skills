@@ -7,7 +7,7 @@ description: 把其他 git 仓库克隆到项目的 references 目录作为只�
 
 把外部 git 仓库克隆到项目内的 `references/` 目录,只用于阅读和借鉴。本 skill 与具体项目无关,所有路径都相对项目根目录。
 
-脚本:`.agents/skills/reference-repos/scripts/sync-reference.sh`(仅依赖 bash 与 git)。下文简写为 `sync-reference.sh`,实际调用时写完整相对路径。
+脚本:`<skill-dir>/scripts/sync-reference.sh`(仅依赖 bash 与 git;例如安装在项目 `.agents/skills/reference-repos/` 时为该路径,安装在全局或 Bot `skills/` 目录时按实际安装路径调用)。下文简写为 `sync-reference.sh`,实际调用时按本 Skill 所在目录调用。
 
 ## 命令
 

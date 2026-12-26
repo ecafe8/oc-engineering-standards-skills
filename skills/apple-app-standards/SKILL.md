@@ -75,4 +75,4 @@ xcodebuild -scheme <App> -destination 'platform=iOS Simulator,OS=latest,name=<iP
 xcodebuild -scheme <App> -destination 'platform=macOS' build
 ```
 
-报告:修改的模块与文件、新增权限/能力/隐私声明、实际运行的命令与结果、覆盖的平台与系统版本、未验证项(如缺少 Xcode、真机、Apple Intelligence 设备)。工具版本与统一任务入口可选参考 `mise-standards`;任务文档可选参考 `development-tasks`;二者均非前置条件。
+报告:修改的模块与文件、新增权限/能力/隐私声明、实际运行的命令与结果、覆盖的平台与系统版本、未验证项(如缺少 Xcode、真机、Apple Intelligence 设备)。工具版本与统一任务入口可选参考 `mise-standards`;任务文档可选参考 `dev-plans`;二者均非前置条件。

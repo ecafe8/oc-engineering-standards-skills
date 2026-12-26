@@ -59,7 +59,7 @@ description: Hono + TypeScript 后端编码规范:JWT 认证与安全、统一�
   - `./modules/[module]/constants` 目录下存放该模块特有的常量定义。
   - `./modules/[module]/types` 目录下存放该模块特有的类型定义。
     - `enum.ts`、`schema.ts`、`type.ts` 等文件名表示文件职责,可以使用单数,不要求与目录的复数形式一致。
-    - `./modules/[module]/types/enum.ts` 文件用于定义该模块特有的枚举类型。
+    - `./modules/[module]/types/enum.ts` 文件用于存放该模块特有的常量集合与枚举定义(优先使用 `as const` 对象与派生联合类型,兼容既有枚举)。
     - `./modules/[module]/types/schema.ts` 文件用于定义该模块特有的 Zod 验证模式。
     - `./modules/[module]/types/type.ts` 文件用于定义该模块特有的其他类型别名,以及从 schema 中派生的类型。
     - `./modules/[module]/types/index.ts` 文件用于集中导出该模块的所有类型定义。
@@ -76,33 +76,17 @@ description: Hono + TypeScript 后端编码规范:JWT 认证与安全、统一�
   - 如果请求成功,`code` 应为 `"SUCCESS"`,`message` 可为空字符串,也可为业务所需的成功消息,`data` 包含实际数据。
   - 如果请求失败,`code` 应为具体的错误码字符串,`message` 包含错误描述,`data` 可为 `null` 或包含错误相关的数据。
 
-## 错误处理
-
-- 异步操作应在能够补充上下文或执行恢复逻辑的边界使用 `try/catch`;不要无差别捕获后静默忽略错误。
-- API 请求错误必须由统一的错误处理中间件分类处理,并返回契约中定义的 HTTP 状态码和错误码。
-- 错误码应遵循统一命名规范;业务错误、参数校验错误和未知系统错误必须可以区分。
-- 对客户端返回的 `message` 和 `data` 进行脱敏,禁止暴露密码、令牌、数据库连接信息、堆栈和内部路径。
-- 未知错误应记录带有 requestId 的完整服务端日志,但对外只返回稳定的通用错误响应。
-
-## TypeScript
-
-- 类型定义文件应放置在 `types/` 目录下,确保类型定义的集中管理和易于维护,方便打包时自动包含。
-- 使用接口(`interface`)和类型别名(`type`)定义复杂的数据结构,确保代码的可读性和可维护性。
-- 避免使用 `any` 类型,尽量使用具体的类型定义,以确保类型安全。
-- 使用枚举(`enum`)定义一组相关的常量值,确保代码的可读性和可维护性。
-- 使用类型断言(`as`)时,应确保类型转换的正确性,避免潜在的类型错误。
-- 定义通用类型时,使用泛型(`<T>`)以提高代码的灵活性和可重用性。
-- 使用类型守卫(`typeof`、`instanceof`)进行类型检查,确保代码的类型安全。
-
 ## 错误处理体系
 
+- 异步操作应在能够补充上下文或执行恢复逻辑的边界使用 `try/catch`;不要无差别捕获后静默忽略错误。
 - 所有业务错误应继承 `AppError` 基类(定义在 `./errors/app-error.ts`)。
-- 错误码常量定义在 `./errors/error-codes.ts`,使用 `as const` 对象而非枚举。
-- 全局 `errorHandlerMiddleware` 统一捕获三类异常:
-  - `AppError` → 使用其 code/message/statusCode 构建统一响应。
+- 错误码常量定义在 `./errors/error-codes.ts`,遵循统一命名规范,使用 `as const` 对象与派生联合类型(而非 `enum`),确保业务错误、参数校验错误和未知系统错误可明确区分。
+- 全局 `errorHandlerMiddleware` 统一捕获并分类处理三类异常,返回契约中定义的 HTTP 状态码和错误码:
+  - `AppError` → 使用其 `code`/`message`/`statusCode` 构建统一响应。
   - `ZodError` → 格式化 `.issues` 为 `[{ path, message }]`,返回 422。
-  - 未知错误 → 记录完整日志,返回 500 + `INTERNAL_ERROR`(不泄漏内部信息)。
-- Controller 中使用 Zod `.parse()` 而非 `.safeParse()`,验证失败自动抛出 ZodError 由全局 handler 处理。
+  - 未知错误 → 记录带有 `requestId` 的完整服务端日志,对外只返回 500 + `INTERNAL_ERROR`(不泄露内部信息)。
+- 对客户端返回的 `message` 和 `data` 进行脱敏,禁止暴露密码、令牌、数据库连接信息、堆栈和内部路径。
+- Controller 中使用 Zod `.parse()` 而非 `.safeParse()`,验证失败自动抛出 `ZodError` 由全局 handler 处理。
 
 ## 环境变量管理
 

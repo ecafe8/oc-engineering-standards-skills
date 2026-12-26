@@ -193,11 +193,12 @@ export default function LoginPage() {
 ```tsx
 // src/app/products/[id]/page.tsx
 interface ProductPageProps {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const product = await getProduct(params.id)
+  const { id } = await params
+  const product = await getProduct(id)
   return <ProductDetail product={product} />
 }
 ```
@@ -216,7 +217,7 @@ export function proxy(request: NextRequest) {
 
   // Optimistic redirect only. The authoritative auth check remains in page/layout server code.
   if (!sessionCookie) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/auth/login", request.url));
   }
 
   return NextResponse.next();
@@ -269,15 +270,15 @@ API 路由保持薄层:校验输入、调用领域逻辑、返回契约约定的
 
 ### UI 组件优先使用 shadcn
 
-- 优先使用 shadcn 组件,从 `@workspace/ui/components/shadcn/<name>` 导入。
+- 优先使用 shadcn 组件:在包含共享 `packages/ui` 的 Monorepo 中从 `@workspace/ui/components/shadcn/<name>` 导入;独立单应用仓库沿用项目既有的组件目录与别名(如 `@/components/ui/<name>`),不要自造不存在的 `@workspace/*` 别名。
 - 使用 shadcn 等价组件替换原生表单控件:`<select>` → `select`,`<input type="checkbox">` → `checkbox`,其他 `<input>` → `input`,`<textarea>` → `textarea`,`<button>` → `button`。
 - 如果 shadcn 没有直接覆盖某个需求,但该需求可以通过组合 shadcn 组件满足,优先使用 shadcn 组合,而非自研实现。
 
 ### 自定义组件归属
 
 - 缺失且无法通过组合满足的需求才新增自定义组件。
-- 跨站点通用组件放到 `packages/ui/src/components/custom/`,统一承载当前通用复合 UI。
-- 当前站点特有的组件放到项目的 `components/ui/` 目录下。
+- 在包含共享 `packages/ui` 的 Monorepo 中,跨站点通用组件放到 `packages/ui/src/components/custom/`,统一承载跨站点通用复合 UI。
+- 当前站点特有的组件(以及独立单应用仓库的自定义组件)放到项目的 `components/ui/` 目录下。
 
 ## 全栈 Next.js 的业务模块
 
@@ -287,6 +288,8 @@ API 路由保持薄层:校验输入、调用领域逻辑、返回契约约定的
 - 目录依赖遵循 `typescript-standards` 中的单向依赖规范;业务模块可以依赖 `lib/` 和 `utils/`,不得反向依赖业务模块。
 
 ## 状态管理（Jotai）
+
+服务端接口数据获取与缓存优先使用 Server Components 或 React Query / `jotai-tanstack-query`（与 `react-frontend-standards` 一致）；Jotai 聚焦客户端 UI 状态、筛选条件与会话交互状态，不在异步 atom 中直接用原生 `fetch` 拉取接口。
 
 ### 全局 Store
 
@@ -301,7 +304,7 @@ export interface User {
   role: 'admin' | 'user'
 }
 
-// 基础 atom
+// 基础 atom（客户端会话状态）
 export const userAtom = atom<User | null>(null)
 
 // 派生 atom
@@ -314,7 +317,7 @@ export const userRoleAtom = atom(
   (get) => get(userAtom)?.role || 'guest'
 )
 
-// 写入 atom - 更新用户
+// 写入 atom - 更新用户会话状态
 export const updateUserAtom = atom(
   null,
   (get, set, user: User | null) => {
@@ -325,15 +328,6 @@ export const updateUserAtom = atom(
     } else {
       localStorage.removeItem('user')
     }
-  }
-)
-
-// 异步 atom - 获取用户信息
-export const fetchUserAtom = atom(
-  async (get) => {
-    const response = await fetch('/api/user')
-    const user = await response.json()
-    return user as User
   }
 )
 ```
@@ -365,21 +359,13 @@ export const toggleThemeAtom = atom(
 // src/app/(auth)/dashboard/stores/dashboard-store.ts
 import { atom } from 'jotai'
 
-export interface DashboardStats {
-  totalUsers: number
-  activeUsers: number
-  revenue: number
-}
+export type DateRange = '7d' | '30d' | '90d'
 
-export const statsAtom = atom<DashboardStats | null>(null)
-export const isLoadingAtom = atom(false)
-
-export const fetchStatsAtom = atom(
-  async (get) => {
-    const response = await fetch('/api/dashboard/stats')
-    const stats = await response.json()
-    return stats as DashboardStats
-  }
+// 页面筛选与 UI 交互状态（统计数据本身由 Server Component 或 React Query / jotai-tanstack-query 获取与缓存）
+export const dateRangeAtom = atom<DateRange>('7d')
+export const searchKeywordAtom = atom('')
+export const hasActiveFilterAtom = atom(
+  (get) => get(dateRangeAtom) !== '7d' || get(searchKeywordAtom).trim() !== ''
 )
 ```
 
@@ -489,14 +475,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
 ## 导入规范
 
 ```tsx
-// shadcn 组件从共享 UI 包导入
+// Monorepo 存在共享 UI 包时，从共享 UI 包导入 shadcn 组件
 import { Button } from '@workspace/ui/components/shadcn/button'
+// 独立单应用仓库沿用项目既有的本地路径，例如：
+// import { Button } from '@/components/ui/button'
 import { useAtom } from 'jotai'
 import { userAtom } from '@/stores/user-store'
 import type { User } from '@/types/user'
 ```
 
-项目内部模块使用已配置的 `@/` 别名引用 `src` 目录;站点特有自定义组件从 `@/components/ui/...` 导入。
+项目内部模块使用已配置的 `@/` 别名引用 `src` 目录;站点特有自定义组件从 `@/components/ui/...` 导入。独立单应用仓库不要自造不存在的 `@workspace/*` 别名。
 
 ## 元数据配置
 
@@ -550,7 +538,7 @@ export const config = {
 - 使用路由组 `(folder)` 组织相关页面
 - API 路由遵循 RESTful 规范
 - 使用中间件 + Proxy.ts 处理鉴权逻辑
-- Jotai atoms 分为基础 atom、派生 atom、写入 atom 和异步 atom
+- Jotai 聚焦客户端 UI 状态、筛选条件与会话交互状态(基础 atom、派生 atom、写入 atom);服务端数据获取与缓存优先使用 Server Components 或 React Query / `jotai-tanstack-query`
 - 环境变量管理配置信息
 
 ## 校验
