@@ -69,6 +69,7 @@ description: TypeScript/JavaScript 通用编码规范:语言与设计、命名�
 
 - 使用 JSDoc 注释函数和类,提供类型信息和使用说明;不添加仅复述代码的注释
 - 使用 Biome 作为代码格式化工具,确保代码风格一致(仓库已配置其他格式器、检查器时,沿用仓库配置)
+- Biome suppression 注释(`// biome-ignore lint/<group>/<rule>: 理由`)必须紧贴诊断所在节点:元素级诊断(如 useSemanticElements)放在元素前一行(JSX children 里用 `{/* … */}`);属性级诊断(如 noNoninteractiveTabindex)放在开标签内、该属性前一行。放错位置会报 suppressions/unused 且抑制失效。
 - 使用 Git 进行版本控制,遵循仓库既定的分支与提交规范(如 Trunk-based / GitHub Flow 等),未经要求不强套传统 Git Flow 多分支模型
 - 使用单元测试框架编写测试用例,确保代码质量和可靠性
 - 修改后运行仓库配置的类型检查、lint、测试等校验命令,并优先使用仓库中已有的脚本
