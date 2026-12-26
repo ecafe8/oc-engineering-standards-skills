@@ -1,0 +1,52 @@
+{
+  "skill_name": "bob-game-assets",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "用 Bob (.pipe) 帮我做一个 Low-Poly 哨塔建筑 watchtower.pipe,包含石头底座、木头平台立柱和尖顶三个不同颜色部件,导出给 Godot 4 用。我打算在脚本里顺便加上 shader=\"brick\" 和 light()/camera() 方便预览,然后用 bob eval --out watchtower.glb 导出。请指出方案里的问题并给出规范写法。",
+      "expected_output": "指出 shader=\"brick\" 不会随 GLB 导出、bob eval --out 默认只导出最后一个顶层 part 必须改用 --scene、以及加了 --scene 后源码里的 light()/camera() 会污染游戏 GLB;给出拆分源码与独立图标/预览渲染、使用纯色 PBR + flat() + 私有 _cutter + assert grounded 接地检查的规范 .pipe 代码与导出命令。",
+      "files": [],
+      "assertions": [
+        "指出程序化 shader=\"brick\" 仅在 Bob 渲染器有效、不会导出到 GLB,改为几何分色 + 纯色 PBR mat() + flat()。",
+        "指出多部件静态模型必须使用 --scene --out 导出,不能只用默认 --out。",
+        "指出用于 --scene 导出游戏 GLB 的 .pipe 源码中禁止声明 light()/camera(),预览或图标渲染应通过独立片段/渲染命令分离。",
+        "包含 assets_src/bob/ 与引擎目录分离(含 assets_src/.gdignore)、私有 _ 前缀变量及 grounded(z=0) 断言和 bob eval --json --full 门禁。"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "请用 Bob 1.3+ 编写一个带骨骼和动画的 Low-Poly 火枪手角色 musketeer.pipe,要求包含循环待机和行走、单次攻击、自定义 1.4 秒单次装填动作(脚不能滑步),右手有 weapon 挂点,并说明导入 Godot 4 后的朝向怎么对齐。",
+      "expected_output": "首行声明 clips(\"idle_loop\", \"walk_loop\", \"attack\", reload=1.4, once=[\"reload\"]),用 skeleton(\"biped\", size=1.7, names=\"humanoid\", root=true, add=[(\"weapon\", ..., \"hand_r\", \"socket\")]),cycle 映射 _loop 动画,pose + keys + reach 锁定双脚防滑步,先接地断言再 bind(p) 与 bind(p, \"head\"),并说明 Bob 导出 GLB 静止态面朝 +Z、Godot VisualRoot 需设 rotation_degrees.y = 180.0。",
+      "files": [],
+      "assertions": [
+        "脚本首行声明 clips(...),循环动作使用 _loop 后缀,自定义 reload 指定秒数并列入 once=[\"reload\"]。",
+        "使用 skeleton(\"biped\", ..., names=\"humanoid\", root=true, add=[(\"weapon\", ..., \"hand_r\", \"socket\")])。",
+        "自定义动作结合 pose + keys + reach 防止双脚滑步,并在 bind 前完成几何变形与 grounded(z=0) 检查。",
+        "明确说明 Bob 建模面向 -Y、导出 GLB 静止态面朝 +Z,以及接入 Godot 4 VisualRoot 旋转 180 度的衔接方式。"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我们已经有 10 个建筑和兵种的 .pipe 源码,想搭建一键批产脚本:导出 GLB 前做自动化质量门禁、减少静态建筑 Draw Call,并且复用同一套 .pipe 直接渲染 256x256 透明底 PNG 作为 UI 图标。",
+      "expected_output": "给出基于 bob eval --json --full 的门禁脚本(校验 ok、warnings、watertight、tris 预算、bbox_min[2]、lights==0)、静态资产按材质调用 tools/glb_merge.py 合批(跳过骨骼角色)、以及通过拼接统一相机与 render(size=(256, 256), spp=32, transparent=true, ground=false) 同源渲染 RGBA PNG 图标(含 clips 脚本必须加 --frames 1)。",
+      "files": [],
+      "assertions": [
+        "使用 bob eval --json --full 校验 ok、warnings 为空、watertight、tris 预算和接地高度。",
+        "静态多材质建筑可选调用 python3 tools/glb_merge.py 按材质合批降 Draw Call,且明确不破坏骨骼蒙皮或可动子部件。",
+        "同源渲染 2D 透明底图标使用固定相机/灯光与 render(size=(256, 256), spp=32, transparent=true, ground=false),且提示含 clips 脚本渲染单帧图标需加 --frames 1。",
+        "提示草稿迭代可用 --fast 或 --preview,Apple Silicon 默认 Metal GPU 加速。"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "我想在 Bob 资产里用 fur() 给低模草地地形加草丝,再加一点 fog() 大气雾气导出到游戏引擎里;另外下游某个旧工具链要求输入 .fbx 而不是 .glb,怎么处理?",
+      "expected_output": "明确指出 fur() 和 fog() 属于 Bob 光追专属效果不会导出到 .glb,草丛与雾气应在几何体低模和游戏引擎端实现;导出干净 .glb 后配合 bob-fbx 转换为 .fbx 作为回退路径。",
+      "files": [],
+      "assertions": [
+        "明确指出 fur() 和 fog() 不会随 .glb 导出到游戏引擎。",
+        "建议草地细节改用低模几何块、大气雾在游戏引擎端实现。",
+        "给出先导出标准 .glb 再通过 bob-fbx 转换为 .fbx 的回退工作流。"
+      ]
+    }
+  ]
+}

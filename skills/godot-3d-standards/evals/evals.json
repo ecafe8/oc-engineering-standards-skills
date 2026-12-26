@@ -1,0 +1,52 @@
+{
+  "skill_name": "godot-3d-standards",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我评审这个 Godot 4 单位受击逻辑:单位场景下直接放了一个 $MeshInstance3D,受击时脚本执行 $MeshInstance3D.material_override.albedo_color = Color.WHITE,然后 await get_tree().create_timer(0.1).timeout 再改回原色。另外这个单位是用 ObjectPool 复用的,经常出现新刷出来的怪全身发白。请指出问题并重写。",
+      "expected_output": "指出硬编码单 Mesh、直接修改共享 material_override 导致多部件遗漏与同类实例污染、以及 ObjectPool 回收未清理状态/异步回调的问题;改为 VisualRoot 容器 + 遍历所有 MeshInstance3D 设置共享 material_overlay(或实例 Shader 参数) + 可取消 Tween + 对象池复位方法。",
+      "files": [],
+      "assertions": [
+        "指出严禁硬编码 $MeshInstance3D 并直接改写 material_override.albedo_color。",
+        "给出 VisualRoot 解耦结构,遍历 VisualRoot 下全部 MeshInstance3D 应用共享 material_overlay 或 set_instance_shader_parameter。",
+        "用可取消的 Tween 替代无法安全取消的 await timer,并在 ObjectPool 回收/复用时清空 material_overlay、停止 Tween 并复位 VisualRoot 变换。",
+        "示例代码不绑定任何具体项目名,使用通用类型与命名。"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们从外部程序化工具导出了一个带骨骼动画的火枪手 musketeer.glb,导入 Godot 4 后发现模型静止态面朝 +Z,调用 look_at(target, Vector3.UP) 时总是背对着敌人跑;而且动画名为 idle_loop、walk_loop、reload,需要把武器挂在右手 weapon 骨骼上,同时兼容还没换正式模型前的白盒单位。请给出标准接入方案。",
+      "expected_output": "在 VisualRoot 设置 rotation_degrees.y = 180.0 一次性完成 +Z 到 -Z 的朝向桥接,逻辑层照常使用标准 look_at;通过辅助脚本按名称查找 AnimationPlayer 和 Skeleton3D,优雅降级支持白盒,并用 BoneAttachment3D 绑定 weapon socket。",
+      "files": [],
+      "assertions": [
+        "统一在 VisualRoot 上设置 rotation_degrees.y = 180.0 桥接 +Z 资产,禁止在移动/攻击脚本中到处手写反向 look_at 偏移。",
+        "明确米制 1 unit = 1m 与脚底 Y = 0 约定,并区分 _loop 循环动画与单次动作命名。",
+        "使用 BoneAttachment3D 绑定 weapon socket 骨骼挂载武器,且在白盒缺失 AnimationPlayer 或骨骼时优雅降级不崩溃。"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我们要把一个 Godot 4 3D Low-Poly 塔防项目同时导出到桌面和微信小游戏(首包 4MB 限制),现在准备配置 .gitignore、地形导航网格和渲染预算,另外有同事把一个测试场景命名为 `test wall`.tscn。请给出完整的工程规范改造建议和校验命令。",
+      "expected_output": "保留 *.import 和 *.uid 入库仅忽略 .godot/ 与 export/;修正含反引号和空格的非法文件名;采用整数网格模数与匹配的 NavigationMesh 参数;按 Compatibility 渲染器边界、面数预算和 4MB 首包拆分策略配置,并给出 godot --headless 校验命令。",
+      "files": [],
+      "assertions": [
+        "强调 .gitignore 必须保留 *.import 和 *.uid 入库,仅忽略 .godot/、export/ 与系统临时文件。",
+        "指出 `test wall`.tscn 含有禁止的反引号和空格,要求统一改为纯 ASCII snake_case。",
+        "结合 Compatibility 渲染器边界、面数基线(角色 500-1500 tris / 建筑 300-1000 tris)与微信小游戏 4MB 首包限制给出具体裁剪与分包方案。",
+        "包含整数网格模数与 NavigationRegion3D 参数匹配建议,以及 godot --headless --path <project> --quit 验证命令。"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "给一个 Godot 4 3D 哨塔建筑 watchtower 设计接入方案:建筑占地 2m x 2m,包含底座和可升级外观,需要支持选中高亮、烧毁变暗,且不能破坏 NavigationRegion3D 周围单位的寻路。",
+      "expected_output": "采用 2m 整数网格模数与 Y = 0 底座锚点,通过 VisualRoot 承载可替换建筑模型;选中高亮与烧毁变暗通过共享 material_overlay 叠加层切换并在换模后刷新网格缓存;通过匹配 agent_radius 与 NavigationObstacle3D 或网格裁剪保障寻路畅通。",
+      "files": [],
+      "assertions": [
+        "建筑占地严格对齐整数网格模数(2m x 2m)且底座位于 Y = 0。",
+        "通过 VisualRoot 解耦逻辑与建筑模型,替换升级模型后刷新 MeshInstance3D 缓存。",
+        "使用共享 material_overlay(或实例 Shader 参数)实现选中高亮与烧毁变暗,不覆盖原始材质。",
+        "说明建筑与 NavigationRegion3D / NavigationObstacle3D 的配合方式。"
+      ]
+    }
+  ]
+}

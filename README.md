@@ -1,6 +1,6 @@
 # AI Agent Engineering Standards Skills
 
-面向 AI Agent 的工程规范技能集合，覆盖 TypeScript、React、Next.js、移动端、后端、Cloudflare、端到端测试、Python 工具链、Monorepo 初始化、开发跟进文档、文档站编写和参考仓库管理。
+面向 AI Agent 的工程规范技能集合，覆盖 TypeScript、React、Next.js、移动端、后端、Cloudflare、端到端测试、Python 工具链、Monorepo 初始化、游戏开发（Godot 4 3D 与 Bob 程序化 3D 资产）、开发跟进文档、文档站编写和参考仓库管理。
 
 ## 技能列表
 
@@ -23,6 +23,8 @@
 | `mise-standards` | mise 工具版本、环境变量、任务、锁文件及本地/CI/容器统一入口 |
 | `uv-standards` | uv Python 项目与 workspace 的依赖、锁文件、解释器和虚拟环境维护 |
 | `monorepo-bootstrap` | 使用 mise、Bun 和 uv 初始化或维护 TypeScript + Python 多语言 Monorepo |
+| `godot-3d-standards` | Godot 4 3D 游戏开发规范：VisualRoot 视觉解耦、状态反馈与对象池清理、米制与 -Z 朝向及整数网格模数、导航烘焙、动画与骨骼挂点、面数/渲染器/微信小游戏首包预算、Git 与纯 ASCII 命名 |
+| `bob-game-assets` | 基于 Bob（Bob-Pipe `.pipe`）的代码驱动 3D 游戏资产与同源 2D 透明底 UI 图标生产管线：源码分离、Low-Poly 与 `--scene` 约束、人形骨架/动画/LOD、质量门禁、静态合批与 GLB 边界 |
 
 ## 第三方推荐技能
 
@@ -62,6 +64,8 @@ npx skills add ecafe8/oc-engineering-standards-skills --skill mise-standards
 - 进行代码重构、架构设计或代码评审
 - 修改路由、构建配置、别名、认证、数据库或部署配置
 - 从项目源码或公开网站 URL 提取设计系统并生成 `DESIGN.md`
+- 开发、重构或评审 Godot 4 3D 场景、脚本、导航/动画接入与跨端/小游戏包体预算
+- 使用 Bob（`.pipe`）程序化生产 Low-Poly 3D 角色、建筑、模块化地形及同源 2D 透明底 UI 图标
 
 框架专用技能会在确认项目使用对应框架后生效，不会将某个框架的目录或 API 约定错误应用到其他项目。
 
@@ -77,7 +81,7 @@ typescript-standards
 └── hono-backend-standards
 ```
 
-TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`frontend-motion-standards`、`dev-plans`、`help-docs-authoring`、`reference-repos`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md` 和 `web-e2e-standards` 可独立使用；它们之间的交叉引用仅为可选补充，不是安装或运行前提。
+TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`frontend-motion-standards`、`dev-plans`、`help-docs-authoring`、`reference-repos`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md`、`web-e2e-standards`、`godot-3d-standards` 和 `bob-game-assets` 可独立使用；它们之间的交叉引用仅为可选补充，不是安装或运行前提。
 
 `monorepo-bootstrap` 在适用时可补充参考 mise 和 uv 维护规范，但自身包含初始化双工作区所需的核心指引。每个 Skill 的参考文件均随其目录存放，并通过相对路径引用。
 
@@ -101,7 +105,9 @@ skills/
 ├── mise-standards/
 ├── uv-standards/
 ├── monorepo-bootstrap/
-└── design-md/
+├── design-md/
+├── godot-3d-standards/
+└── bob-game-assets/
 
 templates/
 └── docs/                 # 可选参考的 Vite + React + MDX 双语文档站骨架示例
