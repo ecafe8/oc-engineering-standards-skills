@@ -14,3 +14,23 @@
 - **架构**:构建 Universal 二进制,除非最低版本只支持 Apple 芯片。
 - **登录项/后台**:使用 `SMAppService`,不用旧的 helper 方式。
 - **测试**:`-destination 'platform=macOS'`;多窗口、深浅色、窗口最小尺寸、全键盘操作。
+
+## 菜单栏应用(.accessory)与设置激活
+
+- 无 Dock 图标的 `.accessory` 菜单栏应用在点击「设置…」调用 SwiftUI `openSettings()` 前,**必须先调用 `NSApp.activate()`**,否则设置窗口会被压在其他前台应用窗口后方无法浮出。
+- `MenuBarExtra` 状态栏图标必须提供清晰的 `.accessibilityLabel`,便于 VoiceOver 与键盘导航识别。
+
+```swift
+Button("设置…") {
+    NSApp.activate()
+    openSettings()
+}
+```
+
+## 悬浮面板(NSPanel)交互与小尺寸保护
+
+- 使用 `.titled` + `.fullSizeContentView` 构建无边框感自定义 SwiftUI 悬浮 `NSPanel`(如 `FloatingPanel`)时:
+  - 显式隐藏三个标准窗口按钮(`standardWindowButton(.closeButton)` / `.miniaturizeButton` / `.zoomButton` 设为 `isHidden = true`),避免标题栏交通灯穿透自定义浮层。
+  - 配置 `becomesKeyOnlyIfNeeded = true`,避免悬停或显示时抢夺宿主应用焦点。
+  - 同时在 `NSPanel.cancelOperation(_:)` 与 SwiftUI `.onExitCommand` 响应 `Esc` 隐藏面板,覆盖面板为 key 与 SwiftUI 焦点态两条路径。
+- 当悬浮窗允许紧凑最小尺寸(如 `320×90`)且主内容支持大范围字号调节(如 `36–40pt`)时,空态引导与错误横幅(Banner)的字号必须与正文字号解耦并封顶(如 `12–14pt`),配合有限行截断(`.lineLimit(...)`)或 `ScrollView`,避免最小窗口下文本溢出或挤掉操作控件。

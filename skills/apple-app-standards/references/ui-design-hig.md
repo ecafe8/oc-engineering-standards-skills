@@ -37,9 +37,34 @@
 - 读取 `accessibilityReduceMotion`,开启时改为淡入淡出或无动画。
 - 动效时长短、可中断,不阻塞交互。
 
+## Observation 状态追踪与流式滚动细节
+
+- **`@Observable` 衍生属性陷阱**:暴露给视图的计算属性(如由底层集合过滤/映射出的展示数组)所依赖的存储属性**严禁标注 `@ObservationIgnored`**,否则集合增删改时 Observation 不会触发失效通知、视图完全不刷新;如确需规避大对象追踪开销,应直接将展示集合维护为受追踪的存储属性(配合 `withObservationTracking` 单测兜底,见 `testing.md`)。
+- **流式内容自动滚底锚点**:`ScrollViewReader` 的 `.onChange` 不能只监听最后一条记录的 `id`——当流式译文到达、volatile 临时文本刷新、字号或显示模式变化时,末条 `id` 不变会导致视图不滚底。应构造复合 `Equatable` 锚点驱动滚动:
+
+```swift
+private struct ScrollAnchor: Equatable {
+    let lastID: UUID?
+    let textSnapshot: String
+    let fontSize: Double
+    let displayMode: DisplayMode
+}
+
+// 视图中以复合锚点触发滚底
+.onChange(of: ScrollAnchor(
+    lastID: model.entries.last?.id,
+    textSnapshot: model.latestTextSnapshot,
+    fontSize: settings.fontSize,
+    displayMode: settings.displayMode
+)) { _, _ in
+    proxy.scrollTo("bottom-anchor", anchor: .bottom)
+}
+```
+
 ## 无障碍(必须)
 
 - 图标按钮提供 `accessibilityLabel`;装饰图片 `.accessibilityHidden(true)`。
+- 高频动态刷新的文本视图(如实时字幕、流式输出)使用 `.accessibilityHint` 描述用途,**不要**设置固定 `.accessibilityLabel`,以免覆盖真实动态文本的 VoiceOver 朗读;玻璃/半透明浮层读取 `@Environment(\.accessibilityReduceTransparency)`,开启时回退为高对比不透明背景。
 - 组合相关元素 `.accessibilityElement(children: .combine)`;自定义控件补充 traits、value、`accessibilityAction`。
 - 不只用颜色传达信息;文本对比度至少 4.5:1。
 - 支持键盘导航与焦点(`@FocusState`、`focusable`)、全键盘访问、Switch Control。

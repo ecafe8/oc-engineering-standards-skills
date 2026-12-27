@@ -108,6 +108,77 @@ struct SearchRecipesTool: Tool {
 - 使用 Xcode 的 Foundation Models Instrument 与 Playground(`#Playground`)调试 prompt;为关键 prompt 建立固定样例集,系统更新后回归评估。
 - 模型输出不确定:UI 测试只断言结构与状态,不断言具体文本。
 
+## Translation(端侧翻译)
+
+- **视图触发与初始态**:语言包可用性探测必须绑定 `.task(id: pair)`(不能用无参 `.task`,否则切换语言对不刷新);异步检查返回前初始状态必须为明确的 `.checking`,严禁默认初始化为 `.installed` 导致首屏误闪“已安装”。
+- **禁止吞错与 `A → B → A` 竞态防护**:在 `.translationTask(configuration)` 中调用 `try await session.prepareTranslation()` 或 `translate(...)` 时严禁用 `try?` 静默吞错。引入单调递增请求号与 `(id: UInt64, pair: LanguagePair)` 令牌,在写回任何 UI 状态及 `catch` 错误处理前统一校验 `!Task.isCancelled && activeRequestID == token.id && currentPair == token.pair`,避免页面退出或用户快速 `A → B → A` 往返切换时旧请求回调或报错污染新状态。
+- **取消错误链归一化**:将 `CancellationError`、`CocoaError.userCancelled`(`NSUserCancelledError`)、`URLError.cancelled`(`NSURLErrorCancelled`)及 `TranslationError.alreadyCancelled`(含递归检查 `(error as NSError).underlyingErrors` 错误链)统一归类为用户或生命周期取消并静默收口,不得当作失败弹窗或错误横幅提示。
+- **语言码等价对齐**:持久化配置中的简写/区域码与系统 `Locale.Language`(如 `zh` ↔ `zh-Hans`/`zh-CN`、`zh-Hant` ↔ `zh-TW`)不可直接做字符串相等匹配,须使用 `Locale.Language.isEquivalent(to:)`(配合规范化 `minimalIdentifier`)对齐,并为 SwiftUI `Picker` 的绑定值提供候选列表包含性兜底,消除无效 selection 警告。
+
+```swift
+import Foundation
+import Translation
+
+@MainActor
+@Observable
+final class LanguagePackModel {
+    enum PackState: Equatable { case checking, installed, supported, unsupported, failed(String) }
+    struct RequestToken: Equatable { let id: UInt64; let pair: LanguagePair }
+
+    private(set) var packState: PackState = .checking   // 严禁默认 .installed
+    private(set) var currentPair: LanguagePair
+    private var activeRequestID: UInt64 = 0
+
+    func beginRequest(for pair: LanguagePair) -> RequestToken {
+        currentPair = pair
+        activeRequestID &+= 1
+        packState = .checking
+        return RequestToken(id: activeRequestID, pair: pair)
+    }
+
+    func prepare(using session: TranslationSession, token: RequestToken) async {
+        do {
+            try await session.prepareTranslation()
+            guard !Task.isCancelled, activeRequestID == token.id, currentPair == token.pair else { return }
+            packState = .installed
+        } catch {
+            guard !Task.isCancelled, activeRequestID == token.id, currentPair == token.pair else { return }
+            if Self.isCancellationError(error) {
+                packState = .supported
+                return
+            }
+            packState = .failed(error.localizedDescription)
+        }
+    }
+
+    static func isCancellationError(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let translationError = error as? TranslationError,
+           case .alreadyCancelled = translationError {
+            return true
+        }
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain && nsError.code == NSUserCancelledError { return true }
+        if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return true }
+        return nsError.underlyingErrors.contains(where: isCancellationError)
+    }
+
+    static func resolvedLanguage(
+        storedIdentifier: String,
+        candidates: [Locale.Language]
+    ) -> Locale.Language {
+        let target = Locale.Language(identifier: storedIdentifier)
+        if let matched = candidates.first(where: { $0.isEquivalent(to: target) }) {
+            return matched
+        }
+        let normalized = target.minimalIdentifier
+        return candidates.first(where: { $0.minimalIdentifier == normalized })
+            ?? candidates.first
+            ?? target
+    }
+}
+```
+
 ## 隐私与合规
 
 - 不把用户数据发送到第三方服务而不告知;端侧处理也要在隐私说明中如实描述。

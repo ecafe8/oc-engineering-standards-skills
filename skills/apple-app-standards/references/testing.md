@@ -47,6 +47,24 @@ struct FeedModelTests {
 - 异步:直接 `await`;回调用 `confirmation`;禁止 `sleep`。
 - 测试数据使用 `fixture` 静态工厂,放在测试 target 的 `Fixtures/` 中;JSON 样例作为测试资源。
 - 用 `.tags(...)` 标记(如 `.network`、`.slow`),在测试计划中筛选;`.disabled("原因")` 必须写原因,`.bug(...)` 关联缺陷。
+- 对 `@Observable` 模型中关键的衍生计算属性,使用 `withObservationTracking({ _ = model.derivedItems }, onChange: { ... })` 编写单元测试,断言修改底层存储属性必定触发 `onChange` 回调,防止误标 `@ObservationIgnored` 导致 UI 静默失灵:
+
+```swift
+@Test("修改底层集合触发衍生计算属性的 Observation 刷新")
+@MainActor
+func derivedItemsTracksUnderlyingMutation() async {
+    let model = CaptionModel()
+    await confirmation("衍生展示集合应收到失效通知") { didInvalidate in
+        withObservationTracking {
+            _ = model.derivedItems
+        } onChange: {
+            didInvalidate()
+        }
+        model.append(.fixture)
+    }
+}
+```
+
 - 失败测试不得通过删除或弱化断言修复。
 
 ## 运行
