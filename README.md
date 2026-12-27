@@ -13,6 +13,7 @@
 | `expo-router-standards` | Expo Router 应用、文件路由、深链接、平台专用模块和移动端构建校验 |
 | `taro-weapp-standards` | Taro 微信小程序、页面组织、app 配置、WXSS 兼容性和小程序构建校验 |
 | `apple-app-standards` | iOS、iPadOS、macOS、watchOS 原生 Swift/SwiftUI 应用、HIG 与 Liquid Glass、iPhone Duo 折叠屏适配、兼容性、系统 API、Apple Intelligence、Lint、测试与自动化测试、隐私与发布、macOS 官网分发与 Sparkle 更新 |
+| `apple-app-e2e-standards` | Apple 平台原生应用端到端测试：测试分层与边界、XCUITest 页面对象与定位器、测试模式双重保护与系统 API 替身、音频/管线回放 e2e、`xctestplan` 分层与 CI 门禁、隐私与脱敏报告 |
 | `hono-backend-standards` | Hono + TypeScript 后端、JWT、安全、API 契约、错误处理、Drizzle、日志和 Bun 测试 |
 | `tanstack-cloudflare-standards` | TanStack Start + Cloudflare Workers、文件路由、Server Functions、Vite 和 Worker 配置 |
 | `web-e2e-standards` | Playwright 端到端测试:专用测试数据库、外部依赖 stub 与真实服务切换、登录 fixture、web-first 断言、写入/审批不变量与提交前检查 |
@@ -55,6 +56,7 @@ npx skills add ecafe8/oc-engineering-standards-skills --skill mise-standards
 - 开发 React、Next.js、Expo、Taro 或 TanStack Start 应用
 - 设计、实现或评审前端动效、页面过渡、加载反馈、滚动效果和微交互
 - 开发 iOS、iPadOS、macOS、watchOS 原生应用(Swift、SwiftUI、Xcode)
+- 新增、修改或评审 Apple 原生应用端到端测试（XCUITest 页面对象、测试模式与系统 API 替身、音频/管线回放 e2e、`xctestplan` 与 CI 门禁）
 - 开发 Hono 后端 API
 - 新增、修改或评审 Playwright e2e 用例及其支撑代码(配置、fixtures、support)
 - 管理 mise/uv 工具链，初始化 TypeScript + Python Monorepo
@@ -81,7 +83,7 @@ typescript-standards
 └── hono-backend-standards
 ```
 
-TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`frontend-motion-standards`、`dev-plans`、`help-docs-authoring`、`reference-repos`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md`、`web-e2e-standards`、`godot-3d-standards` 和 `bob-game-assets` 可独立使用；它们之间的交叉引用仅为可选补充，不是安装或运行前提。
+TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`apple-app-e2e-standards`、`frontend-motion-standards`、`dev-plans`、`help-docs-authoring`、`reference-repos`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md`、`web-e2e-standards`、`godot-3d-standards` 和 `bob-game-assets` 可独立使用；其中 `apple-app-e2e-standards` 可与 `apple-app-standards` 配合使用，它们之间的交叉引用仅为可选补充，不是安装或运行前提。
 
 `monorepo-bootstrap` 在适用时可补充参考 mise 和 uv 维护规范，但自身包含初始化双工作区所需的核心指引。每个 Skill 的参考文件均随其目录存放，并通过相对路径引用。
 
@@ -97,6 +99,7 @@ skills/
 ├── taro-weapp-standards/
 ├── hono-backend-standards/
 ├── apple-app-standards/
+├── apple-app-e2e-standards/
 ├── tanstack-cloudflare-standards/
 ├── web-e2e-standards/
 ├── dev-plans/

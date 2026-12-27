@@ -21,7 +21,7 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 - `references/bug-tracking.md`:缺陷登记的目录、编号、严重度、状态流转、升级为计划与归档。
 - `references/minimal-solution.md`:选型前的最小方案台阶(是否需要、复用、标准库、平台原生、已安装依赖、一行搞定),以及不可省略的边界。
 - `references/glossary.md`:名词解释目录的结构、词条与锚点写法、自动整理的触发场景、检查脚本。
-- `assets/templates/`:可直接复制的模板:`plan.md`、`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`bug.md`、`bugs-README.md`、`deferred-README.md`、`deferred-archive.md`、`glossary-README.md`、`glossary-domain.md`、`glossary-identifiers.md`。
+- `assets/templates/`:可直接复制的模板:`plan.md`、`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`bug.md`、`bugs-README.md`、`deferred-README.md`、`deferred-archive.md`、`glossary-README.md`、`glossary-domain.md`、`glossary-identifiers.md`、`verification.md`。
 - `scripts/check-glossary.sh`:术语表检查脚本(front matter、锚点唯一、代码标识来源、链接、已弃用术语残留)。
 - `evals/evals.json`:场景测试。
 

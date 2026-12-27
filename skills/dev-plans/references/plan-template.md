@@ -11,7 +11,7 @@
 | `ui-sketches.md` | 计划涉及界面 | ui-sketch | `assets/templates/ui-sketches.md` |
 | `ui-components.md` | 计划涉及组件选型、新增组件或组件约束 | ui-components | `assets/templates/ui-components.md` |
 | `design.md` | 方案需要架构、流程或数据模型说明(可选) | design | `assets/templates/design.md` |
-| `verification.md` | 存在多环境验证矩阵(见 `checklist-and-evidence.md`) | verification | 无模板,按项目需要 |
+| `verification.md` | 顶层任务超过约 30 项或存在多环境验证矩阵(见 `checklist-and-evidence.md`) | verification | `assets/templates/verification.md` |
 
 ## 规模裁剪
 
@@ -36,6 +36,8 @@
 **ui-components.md**:每一行都要有用途、来源和关联决策。分为:原则、来源与路径、依赖、直接复用、需要新增(含阶段与优先级)、不引入及原因、候选项(含可观察的纳入条件)、约束(无障碍、动效、主题、目录与命名)。新增依赖前先核对其当前文档,并在 `plan.md` 修订记录注明版本。
 
 **design.md**:只解释"怎么实现",引用决策编号,不重复结论。
+
+**verification.md**:记录多环境验证矩阵与执行明细,不另建任务状态副本;敏感原始日志或截图不入库。
 
 ## plan.md 写作要求
 

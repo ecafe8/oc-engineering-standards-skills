@@ -1,0 +1,34 @@
+import XCTest
+
+/// 统一的应用启动入口。每个用例通过它启动独立进程与独立数据目录。
+struct AppLauncher {
+    let scenario: String
+    let environment: [String: String]
+
+    init(scenario: String, environment: [String: String] = [:]) {
+        self.scenario = scenario
+        self.environment = environment
+    }
+
+    @discardableResult
+    func launch() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launchEnvironment = environment.merging(
+            [
+                "E2E_SCENARIO": scenario,
+                "E2E_DATA_DIR": Self.makeDataDirectory().path,
+            ],
+            uniquingKeysWith: { custom, _ in custom }
+        )
+        app.launch()
+        return app
+    }
+
+    private static func makeDataDirectory() -> URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("e2e-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+}

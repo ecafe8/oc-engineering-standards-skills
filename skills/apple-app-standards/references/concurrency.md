@@ -10,6 +10,7 @@
 
 - UI 类型(视图模型、导航、协调器)标注 `@MainActor`;视图本身已隔离到主 actor。
 - 跨隔离域传递的类型必须 `Sendable`:优先值类型;引用类型用 `final class` + 不可变属性,或 actor,或 `Mutex`(Synchronization 框架)保护状态。
+- **Noncopyable 锁与 Objective-C block 边界**:`Synchronization.Mutex` 属于 `~Copyable`(不可拷贝值类型),直接作为局部变量或值属性被 Objective-C block / C 回调闭包捕获(例如 `AVAudioConverter.convert(to:error:withInputFrom:)`、CoreAudio / AVFoundation 音频回调)会在 Swift 6.4+ 触发编译错误 `copy of noncopyable typed value`。跨 ObjC block 捕获或需按引用共享锁时,改用 `OSAllocatedUnfairLock<State>`(`import os`)等 `Sendable` 引用类型锁,或将锁封装在 `final class` 实例内部按引用捕获(实时音频线程锁临界区内严禁分配内存、I/O、阻塞等待或 `await`)。
 - `@unchecked Sendable`、`nonisolated(unsafe)`、`@preconcurrency import` 仅作过渡,必须附注原因与移除计划。
 - CPU 密集工作移出主 actor:`@concurrent` 函数(6.2+)或独立 actor,不用 `Task.detached` 作为默认手段。
 - 使用结构化并发:`async let`、`withTaskGroup`、`withThrowingDiscardingTaskGroup`;视图中的异步工作用 `.task`/`.task(id:)`,随视图生命周期自动取消。
