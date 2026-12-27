@@ -51,7 +51,7 @@ compatibility: 需要 macOS 26.6+ 与 Xcode 27.1+(Swift 6.4 编译器)才能构�
 - **兼容**:高于部署版本的 API 用 `if #available` / `@available` 保护并提供降级;平台差异优先拆文件,其次 `#if os(...)`,最后才运行时判断。
 - **自适应尺寸**:iPhone 也可能出现任意 size class 组合并在运行中改变尺寸(iPhone Duo 开合、iPhone 镜像窗口缩放)。不使用 `UIScreen.main`、设备方向、`userInterfaceIdiom` 或机型尺寸决定布局;工具栏项同时提供图标和标题;交互内容避开安全区与保留区域(折痕、摄像头)。见 `platforms/iphone-duo.md`。
 - **系统能力**:每个系统框架封装在协议后;权限在使用前按需请求,`Info.plist` 写明用途说明,完整处理拒绝/受限状态。
-- **AI**:Foundation Models 调用前检查 `SystemLanguageModel.default.availability`,处理所有不可用原因并提供非 AI 降级路径,处理上下文超限与护栏错误;`Translation` 语言包检查与下载用 `.task(id:)` + 请求令牌防 `A → B → A` 竞态,并将取消错误链归一化,不用 `try?` 吞错。
+- **AI**:Foundation Models 调用前检查 `SystemLanguageModel.default.availability`,处理所有不可用原因并提供非 AI 降级路径,处理上下文超限与护栏错误;`Translation` 语言包检查与下载用 `.task(id:)` + 请求令牌防 `A → B → A` 竞态、将取消错误链归一化且不用 `try?` 吞错,下载闭包内严禁先置 `configuration = nil` 再 `await` 刷新(会触发 SwiftUI 自取消导致卡死 `.checking`,须通过独立 `refreshNonce` 驱动外部 `.task(id:)` 重查并配合后台落盘轻轮询),且检查态与运行态 `preferredStrategy` 保持一致;`Speech`(26+)须区分系统级 `SpeechTranscriber.installedLocales` 与每 App 独立配额的 `AssetInventory.status(forModules:)` / `reserve(locale:)`。
 - **安全**:密钥与令牌存 Keychain;不在源码、`Info.plist` 或 `UserDefaults` 存秘密;维护 `PrivacyInfo.xcprivacy`;日志使用 `Logger` 并标注隐私级别,禁止 `print`。
 - **macOS 分发**:默认官网 Developer ID 分发 + 公证 + Sparkle 2 更新(EdDSA 签名、签名 feed、HTTPS);更新器封装在协议后;Mac App Store target 不得包含 Sparkle。
 - **质量门禁**:SwiftLint + swift-format 无违规;Release 配置警告即错误;新代码使用 Swift Testing;关键流程有 XCUITest。

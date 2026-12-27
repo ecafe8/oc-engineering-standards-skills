@@ -34,6 +34,7 @@ protocol LocationService: Sendable {
 | 相机 | AVFoundation | 会话在非主线程配置;处理中断与权限 |
 | 屏幕/系统音频采集 | ScreenCaptureKit | `SCStreamError` 精确分类;用 `AsyncThrowingStream` 向上游抛出中断错误 |
 | 实时音频引擎 | AVAudioEngine | `installTap` 前防御性 `removeTap`,启动前检查 `isRunning` |
+| 语音识别与资产配额(26+) | Speech(`SpeechAnalyzer` / `SpeechTranscriber` / `AssetInventory`) | 区分系统磁盘 `installedLocales` 与每 App 独立 `reservedLocales` 配额(`maximumReservedLocales = 5`);未 `reserve(locale:)` 时 `AssetInventory.status` 仍为 `.supported` 且启动报 Code=10,详见 `apple-intelligence.md` |
 | 定位 | CoreLocation | `CLLocationUpdate.liveUpdates()`、`CLMonitor`;最低精度与 when-in-use 优先 |
 | 健康 | HealthKit | 先 `isHealthDataAvailable()`;最小数据类型集;读权限状态不可得,按无数据处理 |
 | 地图 | MapKit for SwiftUI | `Map`、`Marker`、`MapCameraPosition` |

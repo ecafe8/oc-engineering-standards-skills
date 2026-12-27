@@ -123,6 +123,20 @@
         "AVAudioEngine 启动前检查 engine.isRunning,并在 installTap 前防御性调用 inputNode.removeTap(onBus: 0)(停止与回滚路径同样对称移除)。",
         "使用统一 subsystem 的 OSLog.Logger 仅记录计数、耗时、语言码、状态枚举与错误 domain/code,严禁将识别原文、翻译结果或用户输入写入日志或错误文案。"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "我们的 macOS 26+ SwiftUI App 在 .formStyle(.grouped) 设置页同时管理“语音识别语言包(SpeechAnalyzer/SpeechTranscriber)”和“端侧翻译语言包(Translation)”。实测遇到四个问题:(1)用户在 .translationTask 闭包里完成 prepareTranslation() 后我们先把 configuration 置 nil 再 await refresh(),界面直接永久卡死在“正在检查…”并伴随 TranslationErrorDomain Code=14;(2)用户点击系统翻译下载同意页后 prepareTranslation() 立刻返回,但此时系统实际还在后台下载,直接把 UI 置为已安装会误报,且检查态与运行态策略不一致;(3)磁盘上明明已装有某语音识别语言(SpeechTranscriber.installedLocales 里有),AssetInventory.status(forModules:) 却仍返回 .supported,直接启动 SpeechAnalyzer 报 SFSpeechErrorDomain Code=10;(4)两类语言包的错误提示放在下方无标题 Section,经常看起来像是另一分组报错,切语言或安装成功后旧错误也不消。请给出完整的规范化修复方案。",
+      "expected_output": "将 configuration = nil 置于 .translationTask 闭包末尾,通过递增 refreshNonce 驱动外部独立 .task(id: RefreshKey(pair:nonce:)) 重查;prepareTranslation() 返回后不硬设 .installed,识别 .supported 后台落盘态并结合受控定时轻轮询、窗口重新激活自动重查与手动刷新,同时确保检查态 LanguageAvailability 与运行态 TranslationSession 的 preferredStrategy 一致;Speech 区分本 App 已就绪、系统磁盘已安装待预留、未安装需下载三态,对已在 installedLocales 中的语言在用户显式触发时零流量调用 AssetInventory.reserve(locale:) 并处理 maximumReservedLocales 配额满与 release(reservedLocale:);macOS 分组设置页在各自带明确标题的 Section 内就地展示状态与错误,按资产类别与目标语言/语言对绑定并在就绪或切换时清除陈旧错误。",
+      "files": [],
+      "assertions": [
+        "指出在 .translationTask(configuration) 闭包内先置 configuration = nil 再 await refresh() 会触发 SwiftUI 自取消(中断 XPC / TranslationErrorDomain Code=14)导致卡死 .checking;必须把 configuration = nil 放在闭包末尾,并通过递增独立 refreshNonce 驱动外部 .task(id: RefreshKey(pair:nonce:)) 在独立取消作用域内重查。",
+        "禁止在 prepareTranslation() 正常返回后直接硬设 .installed:说明系统同意页关闭早于 translationd 后台落盘(期间 LanguageAvailability.status 仍为 .supported),应展示后台下载提示并组合受控定时轻轮询(视图消失/切语言/落盘/超时即停)、窗口激活自动重查(如 didBecomeActiveNotification 或 scenePhase == .active)与手动刷新。",
+        "明确检查态 LanguageAvailability 与运行态 TranslationSession 的 preferredStrategy(如 .lowLatency)保持一致。",
+        "解释 SpeechTranscriber.installedLocales 与 AssetInventory.status(forModules:) 的每 App 预留语义差异(每 App 独立配额 maximumReservedLocales 上限 5,未 reserve(locale:) 时返回 .supported 且启动报 SFSpeechErrorDomain Code=10)。",
+        "对 Speech 资产区分三态(本 App 已就绪、系统磁盘已安装待预留、未安装需下载),不静默触发网络下载;当目标 locale 已在 installedLocales(按 Locale.Language.isEquivalent 等效匹配)时允许用户显式操作下零流量调用 AssetInventory.reserve(locale:) 并复查状态,同时妥善处理配额满(tooManyAssetLocalesAllocated)与 AssetInventory.release(reservedLocale:)。",
+        "macOS .formStyle(.grouped) 设置页为语音识别与翻译语言包各自提供带明确标题的 Section 就地展示状态与错误(禁用无标题 Section 贴靠造成视觉错归),并按资产类别与目标语言/语言对作用域绑定错误,在变为 .installed 或切换语言时自动清除陈旧错误。"
+      ]
     }
   ]
 }
