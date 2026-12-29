@@ -1,0 +1,31 @@
+import XCTest
+
+/// 页面对象示例。暴露动作与断言,不把 XCUIElement 暴露给用例。
+struct ExampleScreen {
+    let app: XCUIApplication
+
+    private var root: XCUIElement {
+        app.otherElements["example.root"]
+    }
+
+    private var toggle: XCUIElement {
+        app.buttons["example.toggle"]
+    }
+
+    @discardableResult
+    func assertVisible(timeout: TimeInterval = 5) -> Self {
+        XCTContext.runActivity(named: "断言示例页面可见") { _ in
+            XCTAssertTrue(root.waitForExistence(timeout: timeout), "示例页面未出现")
+        }
+        return self
+    }
+
+    @discardableResult
+    func tapToggle() -> Self {
+        XCTContext.runActivity(named: "点击切换按钮") { _ in
+            XCTAssertTrue(toggle.waitForExistence(timeout: 3))
+            toggle.tap()
+        }
+        return self
+    }
+}

@@ -27,7 +27,7 @@ help-docs-authoring/
 目标仓库中的 profile（每个仓库一份）：
 
 ```
-<repo>/.opencode/
+<repo>/
 ├── help-docs-profile.yaml                # 项目配置，非敏感，提交
 └── help-docs-profile.secrets.yaml        # 测试账号，由仓库根 .gitignore 忽略
 ```

@@ -43,16 +43,19 @@ src/
 │       └── products.ts
 │
 ├── components/               # 整站可复用的 UI 组件
-│   ├── ui/
+│   ├── ui/                   # 当前站点特有的自定义组件（独立单仓也用于存放项目本地 UI 组件）
 │   │   ├── button.tsx
 │   │   └── input.tsx
-│   └── common/
-│       ├── header.tsx
-│       └── footer.tsx
-│
-├── layouts/                  # 布局组件
-│   ├── auth-layout.tsx
-│   └── public-layout.tsx
+│   ├── common/               # 通用复合组件
+│   │   ├── header.tsx
+│   │   └── footer.tsx
+│   ├── layouts/              # 布局组件
+│   │   ├── auth-layout.tsx
+│   │   └── public-layout.tsx
+│   └── providers/            # 全局 Providers
+│       ├── index.tsx
+│       └── theme-provider/
+│           └── index.tsx
 │
 ├── stores/                   # 整站公共状态管理
 │   ├── user-store.ts        # 用户认证状态
@@ -142,7 +145,7 @@ function DashboardPage() {
 ### 全局复用组件
 
 - 放在 `src/components/` 目录下
-- 按功能分类:`ui/`、`common/`
+- 按功能分类:`ui/`、`common/`、`layouts/`、`providers/`
 - 使用 kebab-case 命名
 
 ## Server Functions
@@ -201,6 +204,12 @@ export const userAtom = atom<User | null>(null)
 - 变量和函数:`camelCase` (如:`getUserData`)
 - 类型和接口:`PascalCase` (如:`UserProfileProps`)
 
+### 路由文件例外
+
+- 路由文件必须保持与 URL 一致的平铺文件名,例如 `worlds/$worldId/workbench.tsx` 对应 `/worlds/$worldId/workbench`。
+- 不要为了「目录 + index」约定把路由文件改为 `workbench/index.tsx`,否则路由路径会变成带尾斜杠的 `/workbench/`,改变 URL。
+- 非路由的组件、模块与配置文件仍遵循 `typescript-standards` 的目录与文件命名约定。
+
 ### 非路由文件（TanStack Router 约定）
 
 TanStack Router CLI 默认会把路由目录下所有 `.tsx/.ts` 文件都视为路由文件。对于页面目录内的 Server Functions、工具函数等辅助文件,需要加 `-` 前缀以排除路由生成:
@@ -226,13 +235,15 @@ home/
 ## 导入规范
 
 ```tsx
-// 使用 @/ 别名引用 src 目录
-import { Button } from '@/components/ui/button'
+// Monorepo 存在共享 UI 包时，优先从共享 UI 包导入 shadcn 组件
+import { Button } from '@workspace/ui/components/shadcn/button'
+// 独立单仓应用沿用仓库既有的本地路径，例如：
+// import { Button } from '@/components/ui/button'
 import { useUserStore } from '@/stores/user-store'
 import type { User } from '@/types/user'
 ```
 
-使用仓库已配置的别名,不要在未更新项目配置的情况下自造别名。
+Monorepo 存在共享 UI 包时优先从 `@workspace/ui/components/shadcn/<name>` 导入;独立单仓应用沿用仓库既有的 `@/components/ui/<name>` 等本地路径。使用仓库已配置的别名,不要在未更新项目配置的情况下自造不存在的 `@workspace/*` 别名。
 
 ## Cloudflare Workers 配置
 

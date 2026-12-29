@@ -38,6 +38,7 @@ Logger.feed.info("Loaded \(items.count) items for user \(userID, privacy: .priva
 - 使用 `Logger`(OSLog);禁止 `print`。
 - 用户数据默认 `.private`,只有非敏感值才 `.public`;不记录令牌、密码、完整请求体。
 - 级别:`debug`(开发细节)、`info`、`notice`(默认)、`error`、`fault`(程序错误)。
+- **端侧语音/翻译/AI 管线日志红线**:从开发初期即将管线默认 Tracer 接入统一 `subsystem`(通常为 Bundle ID)的 `OSLog.Logger`,仅记录结构化运行指标(事件/句子计数、阶段耗时 ms、语言码、状态枚举、错误 `domain`/`code`),**严禁**把识别原文、翻译结果、提示词或用户输入拼入日志或对外错误文案,确保现场可直接用 `log stream --predicate 'subsystem == "<bundle-id>"' --info` 安全诊断。
 
 ## 依赖与供应链
 

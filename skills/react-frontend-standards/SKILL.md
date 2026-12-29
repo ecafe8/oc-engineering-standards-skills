@@ -31,7 +31,7 @@ description: React + TypeScript 前端编码规范:技术栈(共享组件库 @wo
 - Header、Footer、Sidebar 和页面级 Providers 应由对应的页面或路由布局组合,以支持不同页面使用不同布局。
 - 优先使用页面级或路由级布局复用结构,不要在每个 page 组件中重复组合相同的布局 UI。
 - Providers 通常使用 `components/providers/index.tsx`,主题等独立 provider 可以放在 `components/providers/theme-provider/index.tsx`。
-- 跨站点通用的复合 UI 放在 `packages/ui/src/components/custom/` 统一承载。
+- 在包含共享 `packages/ui` 的 Monorepo 中,跨站点通用的复合 UI 放在 `packages/ui/src/components/custom/` 统一承载;独立单应用仓库直接放在项目既有的组件目录(如 `src/components/ui/` 或 `src/components/common/`)。
 - 如果是全栈应用,使用 `modules/<domain>/` 存放不同业务域的代码,并遵循 `typescript-standards` 中的目录职责与单向依赖规范。
 - 文件和目录使用 kebab-case 命名。
 
@@ -57,16 +57,16 @@ src/
 
 ## UI 组件
 
-- 优先使用 shadcn 组件,从 `@workspace/ui/components/shadcn/<name>` 导入。
+- 优先使用 shadcn 组件:在包含共享 `packages/ui` 的 Monorepo 中从 `@workspace/ui/components/shadcn/<name>` 导入;独立单应用仓库沿用项目既有的组件目录与别名(如 `@/components/ui/<name>`),不要自造不存在的 `@workspace/*` 别名。
 - 使用 shadcn 等价组件替换原生表单控件:`<select>` → `select`,`<input type="checkbox">` → `checkbox`,其他 `<input>` → `input`,`<textarea>` → `textarea`,`<button>` → `button`。
 - 如果 shadcn 没有直接覆盖某个需求,但可以通过组合 shadcn 组件满足,优先使用 shadcn 组合,而不是自研实现。
-- 缺失且无法通过组合满足的需求才新增自定义组件;跨站点通用组件放到 `packages/ui/src/components/custom/`,当前站点特有组件放到项目的 `components/ui/`。
+- 缺失且无法通过组合满足的需求才新增自定义组件:Monorepo 中的跨站点通用组件放到 `packages/ui/src/components/custom/`,当前站点特有组件或独立单应用仓库的自定义组件放到项目的 `components/ui/`。
 
 ## 前后端约定
 
 - 使用 RESTful 风格设计 API,确保资源的统一性和可预测性。
 - API 请求和响应默认使用 JSON 格式进行数据交换;文件上传、下载等特殊场景应使用契约中明确的 `multipart/form-data`、文件流或其他适合的格式。
-- 使用 `{ "code": string, "message": string, "data": any }` 作为统一的响应格式:
+- 使用泛型结构 `{ "code": string, "message": string, "data": T }` 作为统一的响应格式(未知类型使用 `unknown` 而非 `any`):
   - 其中 `code` 为字符串类型的错误码,`message` 为描述信息,`data` 为具体的响应数据。
   - 如果请求成功,`code` 应为 `"SUCCESS"`,`message` 可为空字符串,也可为业务所需的成功消息,`data` 包含实际数据。
   - 如果请求失败,`code` 应为具体的错误码字符串,`message` 包含错误描述,`data` 可为 `null` 或包含错误相关的数据。
@@ -87,7 +87,7 @@ src/
 - 类型定义文件应放置在 `types/` 目录下,确保类型定义的集中管理和易于维护,方便打包时自动包含。
 - 使用接口(`interface`)和类型别名(`type`)定义复杂的数据结构,确保代码的可读性和可维护性。
 - 避免使用 `any` 类型,尽量使用具体的类型定义,以确保类型安全。
-- 使用枚举(`enum`)定义一组相关的常量值,确保代码的可读性和可维护性。
+- 固定常量取值集合优先使用字面量联合类型或 `as const` 对象(仅在与仓库既有代码或外部协议对齐时才使用 TypeScript `enum`)。
 - 使用类型断言(`as`)时,应确保类型转换的正确性,避免潜在的类型错误。
 - 定义通用类型时,使用泛型(`<T>`)以提高代码的灵活性和可重用性。
 - 使用类型守卫(`typeof`、`instanceof`)进行类型检查,确保代码的类型安全。

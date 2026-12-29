@@ -21,7 +21,7 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 - `references/bug-tracking.md`:缺陷登记的目录、编号、严重度、状态流转、升级为计划与归档。
 - `references/minimal-solution.md`:选型前的最小方案台阶(是否需要、复用、标准库、平台原生、已安装依赖、一行搞定),以及不可省略的边界。
 - `references/glossary.md`:名词解释目录的结构、词条与锚点写法、自动整理的触发场景、检查脚本。
-- `assets/templates/`:可直接复制的模板:`plan.md`、`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`bug.md`、`bugs-README.md`、`deferred-README.md`、`deferred-archive.md`、`glossary-README.md`、`glossary-domain.md`、`glossary-identifiers.md`。
+- `assets/templates/`:可直接复制的模板:`plan.md`、`checklist.md`、`ui-sketches.md`、`ui-components.md`、`design.md`、`bug.md`、`bugs-README.md`、`deferred-README.md`、`deferred-archive.md`、`glossary-README.md`、`glossary-domain.md`、`glossary-identifiers.md`、`verification.md`。
 - `scripts/check-glossary.sh`:术语表检查脚本(front matter、锚点唯一、代码标识来源、链接、已弃用术语残留)。
 - `evals/evals.json`:场景测试。
 
@@ -42,7 +42,7 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 
 附件按需创建:涉及界面加 `ui-sketches.md`,涉及组件选型或约束加 `ui-components.md`,需要架构或数据模型说明加 `design.md`。不要为 S 建档,也不要为小计划建空附件。拿不准是否拆 `checklist.md` 时就拆;拿不准规模时从 M 开始。
 
-## 2. 六个动作
+## 2. 九个动作
 
 ### A. 新建计划
 
@@ -117,7 +117,7 @@ description: 通用的开发跟进文档规范:创建和修订开发计划(plan�
 7. **触及即转换**:不批量改写未触及的旧文档。
 8. **范围受限**:未经授权不改业务代码、不执行迁移或生产操作;不写入密钥、连接串、私人内容。
 9. **术语同步**:引入、改义、重命名或弃用术语时,同一次修改内更新术语表;一词一义,不凭推断编造释义。
-10. **完成必经 e2e**:计划任务判定完成、缺陷改为 `verified` 之前,必须有对应的 e2e 验证证据(用例编号与运行结果)。项目有 e2e 覆盖计划时同一修改内登记并实现用例;无法运行时不得勾选或标记通过,只能保持未完成并说明原因。该要求无需每次向用户确认;仅在豁免(纯样式、纯文案、无行为变化的重构)时注明理由即可。
+10. **完成必经 e2e**:适用于具备 Web/GUI 端到端交互或项目已配置/规划 e2e 的任务——计划任务判定完成、缺陷改为 `verified` 之前,必须有对应的 e2e 验证证据(用例编号与运行结果)。项目有 e2e 覆盖计划时同一修改内登记并实现用例;无法运行时不得勾选或标记通过,只能保持未完成并说明原因。该要求无需每次向用户确认。对于纯 CLI、SDK、无界面工具库、纯文档/规范仓库等无端到端 UI 形态的项目,以及纯样式、纯文案、无行为变化的重构,以对应自动化单元/集成/校验脚本结果作为完成证据,并在证据处注明无 e2e 的适用原因即可。
 
 ## 4. 交付前检查
 

@@ -1,0 +1,48 @@
+#if DEBUG
+import Foundation
+
+/// 测试模式配置。仅 DEBUG 编译,且需要 -uiTesting 启动参数才生效。
+/// 放在 App 组装层或 TestSupport 模块中,不进入 Feature 或 Core 的业务路径。
+enum TestMode {
+    static var isEnabled: Bool {
+        ProcessInfo.processInfo.arguments.contains("-uiTesting")
+    }
+
+    static var scenario: String? {
+        ProcessInfo.processInfo.environment["E2E_SCENARIO"]
+    }
+
+    static var dataDirectory: URL? {
+        ProcessInfo.processInfo.environment["E2E_DATA_DIR"].map { URL(fileURLWithPath: $0) }
+    }
+}
+
+/// 根据场景组装替身。新增场景时在这里登记,并同步更新 references/test-mode-and-doubles.md 的场景表。
+enum TestDoubles {
+    static func makePermissionProvider(for scenario: String) -> any PermissionProvider {
+        switch scenario {
+        case "permissionDenied":
+            StubPermissionProvider(status: .denied)
+        default:
+            StubPermissionProvider(status: .authorized)
+        }
+    }
+}
+
+// 下列协议与实现仅为示意,实际名称以项目 Core 层为准。
+protocol PermissionProvider: Sendable {
+    func status() async -> PermissionStatus
+}
+
+enum PermissionStatus: Sendable {
+    case authorized, denied, notDetermined
+}
+
+struct StubPermissionProvider: PermissionProvider {
+    let status: PermissionStatus
+
+    func status() async -> PermissionStatus {
+        status
+    }
+}
+#endif

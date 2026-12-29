@@ -7,18 +7,16 @@
 
 ## 前置依赖
 
-模板依赖本仓库的共享 UI 体系，**不能单独拷走运行**：
+该骨架抽取自采用以下两个共享 workspace 包的 Monorepo，**不能直接脱离它们原样运行**：
 
 - `packages/ui`（`@workspace/ui`：shadcn 组件、`cn`、Tailwind v4 主题 tokens）
 - `packages/typescript-config`（`@workspace/typescript-config`）
 
-应用到其他项目时，需将这两个包随模板一并拷贝，或目标仓库已采用相同的
-workspace 布局与别名约定。模板自身不含 SDK/Provider 等业务依赖。
+当前技能仓库本身不包含这两个包。应用到目标仓库时，需确保目标仓库已提供这两个 workspace 包，或将模板内的 `@workspace/ui`、`@workspace/typescript-config` 替换为目标仓库自身的 UI 组件路径与 TS 配置。模板自身不含 SDK/Provider 等业务依赖。
 
 ## 应用到新项目
 
-1. **拷贝**：将 `templates/docs/` 拷入目标仓库（如 `apps/docs/`），连同
-   `packages/ui` 与 `packages/typescript-config`（若目标仓库尚无）。
+1. **拷贝**：将 `templates/docs/` 拷入目标仓库（如 `apps/docs/`），并确认目标仓库已提供 `@workspace/ui` 与 `@workspace/typescript-config`，或将模板内的导入路径与 TS 配置替换为目标仓库自身的对应实现。
 2. **改名与配置**：修改 `package.json` 的 `name`；在
    `src/lib/site-config.ts` 中设置站点名、localStorage key 前缀、语言集
    与源语言；同步 `index.html` 的 `<title>`。
@@ -40,8 +38,7 @@ bun run --cwd templates/docs build
 bun run --cwd templates/docs preview
 ```
 
-模板已纳入根 workspaces 与 turbo：根级 `bun run lint / typecheck / build /
-test` 会一并验证模板。
+在目标 Monorepo 纳入根 workspaces 与 turbo 后，根级 `bun run lint / typecheck / build / test` 可一并验证模板。
 
 ## 定制点
 

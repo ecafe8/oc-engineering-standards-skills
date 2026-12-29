@@ -95,6 +95,48 @@
         "EdDSA 私钥与证书只放 CI Secret,不提交仓库、不放更新服务器。",
         "说明 Mac App Store target 不得链接 Sparkle,并给出 #if SPARKLE 与 otool 校验方法。"
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "我们的 SwiftUI 端侧实时字幕与翻译功能有三个问题:(1)@Observable 模型里把底层条目数组标了 @ObservationIgnored,展示数组是计算属性,新增条目后界面不刷新且流式译文更新时不自动滚底;(2)LiveSessionController 的 start() 跨多段 await,在 .preparing 期间点停止偶尔会复活成 .running 或把 .idle 覆写成 .failed;(3)Translation 语言包设置页首屏会闪“已安装”,快速来回切换语言对(A→B→A)会串态,用户取消下载还弹错误横幅。请给出修复方案与单测。",
+      "expected_output": "移除衍生计算属性依赖字段上的 @ObservationIgnored 并补充 withObservationTracking 单测,改用复合 Equatable 锚点驱动 ScrollViewReader 自动滚底;为会话状态机引入单调递增 generation 代际令牌在每个 await 恢复点与 catch 校验、.preparing 取消时同步复位并 finish 事件流、串行等待 cleanupTask;Translation 绑定 .task(id:) 且初始态为 .checking,引入 (id, pair) 请求令牌校验且不用 try? 吞错,递归归一化取消错误链并用 Locale.Language.isEquivalent(to:) 对齐语言码。",
+      "files": [],
+      "assertions": [
+        "指出供计算属性读取的底层存储属性严禁标 @ObservationIgnored,并用 withObservationTracking 编写单元测试验证衍生属性变更触发 onChange。",
+        "ScrollViewReader 的 .onChange 使用包含 lastID、textSnapshot、fontSize、displayMode 等维度的复合 Equatable 锚点驱动滚底,而非仅监听末条 id。",
+        "会话状态机引入单调递增 generation 令牌,在每个 await 恢复点及 catch 块内校验 generation 与预期状态;不匹配时仅 teardown 局部旧资源并直接返回。",
+        ".preparing 期间 stop() 递增 generation、同步复位 .idle 与瞬态缓冲并显式调用 eventContinuation.finish();串行等待上次 cleanupTask 完成后再启动新会话,动态子任务用字典管理并 defer 自清理。",
+        "Translation 语言包检测绑定 .task(id: pair) 且初始状态为 .checking(不得默认 .installed);禁止 try? 吞错,使用单调请求号与 (id, pair) 令牌校验防 A → B → A 竞态。",
+        "将 CancellationError、CocoaError.userCancelled、URLError.cancelled、TranslationError.alreadyCancelled 及 underlyingErrors 链归一化为取消并静默收口;用 Locale.Language.isEquivalent(to:) 对齐语言码。"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "我们要做一个 macOS 菜单栏(.accessory)实时字幕悬浮窗 App:点菜单栏“设置…”窗口总被压在后面;自定义悬浮 NSPanel 出现系统红黄绿按钮、会抢焦点、Esc 有时关不掉,缩到 320×90 且正文字号调到 38pt 时错误横幅被挤爆;底层用 ScreenCaptureKit 采系统音频和 AVAudioEngine 采麦克风,偶发中断静默结束、异常重开 tap 崩溃,所有 SCStreamError 都被提示成“权限被拒”,日志里还把字幕原文和译文打出来了。请按规范重构。",
+      "expected_output": ".accessory 点击设置前先 NSApp.activate() 再 openSettings(),MenuBarExtra 配 accessibilityLabel;悬浮 NSPanel 隐藏三颗标准按钮、设 becomesKeyOnlyIfNeeded = true、双路径响应 Esc(cancelOperation + onExitCommand),空态与错误横幅字号与正文解耦并封顶,实时文本用 accessibilityHint 且适配 accessibilityReduceTransparency;SCStreamError 精确分类并用 AsyncThrowingStream 通过 finish(throwing:) 抛中断;AVAudioEngine 检查 isRunning 并防御性 removeTap;统一 subsystem 的 OSLog 仅记结构化指标,严禁记录原文与译文。",
+      "files": [],
+      "assertions": [
+        ".accessory 菜单栏应用在调用 openSettings() 前必须先调用 NSApp.activate(),且 MenuBarExtra 图标提供 accessibilityLabel。",
+        "自定义 .titled + .fullSizeContentView 悬浮 NSPanel 显式隐藏 close/miniaturize/zoom 三个按钮,设置 becomesKeyOnlyIfNeeded = true,并在 cancelOperation(_:) 与 .onExitCommand 双路径响应 Esc。",
+        "悬浮窗空态与错误横幅字号与正文字号解耦并封顶(如 12-14pt),配合截断或 ScrollView 防止小尺寸溢出;动态文本用 accessibilityHint 而不覆盖动态朗读,浮层读取 accessibilityReduceTransparency 回退不透明背景。",
+        "SCStreamError 仅将 .userDeclined 归为权限被拒、.noDisplayList/.noCaptureSource 归为采集源不可用、CancellationError 豁免、其余保留 domain/code;使用 AsyncThrowingStream 并在 stream(_:didStopWithError:) 调用 continuation.finish(throwing:)。",
+        "AVAudioEngine 启动前检查 engine.isRunning,并在 installTap 前防御性调用 inputNode.removeTap(onBus: 0)(停止与回滚路径同样对称移除)。",
+        "使用统一 subsystem 的 OSLog.Logger 仅记录计数、耗时、语言码、状态枚举与错误 domain/code,严禁将识别原文、翻译结果或用户输入写入日志或错误文案。"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "我们的 macOS 26+ SwiftUI App 在 .formStyle(.grouped) 设置页同时管理“语音识别语言包(SpeechAnalyzer/SpeechTranscriber)”和“端侧翻译语言包(Translation)”。实测遇到四个问题:(1)用户在 .translationTask 闭包里完成 prepareTranslation() 后我们先把 configuration 置 nil 再 await refresh(),界面直接永久卡死在“正在检查…”并伴随 TranslationErrorDomain Code=14;(2)用户点击系统翻译下载同意页后 prepareTranslation() 立刻返回,但此时系统实际还在后台下载,直接把 UI 置为已安装会误报,且检查态与运行态策略不一致;(3)磁盘上明明已装有某语音识别语言(SpeechTranscriber.installedLocales 里有),AssetInventory.status(forModules:) 却仍返回 .supported,直接启动 SpeechAnalyzer 报 SFSpeechErrorDomain Code=10;(4)两类语言包的错误提示放在下方无标题 Section,经常看起来像是另一分组报错,切语言或安装成功后旧错误也不消。请给出完整的规范化修复方案。",
+      "expected_output": "将 configuration = nil 置于 .translationTask 闭包末尾,通过递增 refreshNonce 驱动外部独立 .task(id: RefreshKey(pair:nonce:)) 重查;prepareTranslation() 返回后不硬设 .installed,识别 .supported 后台落盘态并结合受控定时轻轮询、窗口重新激活自动重查与手动刷新,同时确保检查态 LanguageAvailability 与运行态 TranslationSession 的 preferredStrategy 一致;Speech 区分本 App 已就绪、系统磁盘已安装待预留、未安装需下载三态,对已在 installedLocales 中的语言在用户显式触发时零流量调用 AssetInventory.reserve(locale:) 并处理 maximumReservedLocales 配额满与 release(reservedLocale:);macOS 分组设置页在各自带明确标题的 Section 内就地展示状态与错误,按资产类别与目标语言/语言对绑定并在就绪或切换时清除陈旧错误。",
+      "files": [],
+      "assertions": [
+        "指出在 .translationTask(configuration) 闭包内先置 configuration = nil 再 await refresh() 会触发 SwiftUI 自取消(中断 XPC / TranslationErrorDomain Code=14)导致卡死 .checking;必须把 configuration = nil 放在闭包末尾,并通过递增独立 refreshNonce 驱动外部 .task(id: RefreshKey(pair:nonce:)) 在独立取消作用域内重查。",
+        "禁止在 prepareTranslation() 正常返回后直接硬设 .installed:说明系统同意页关闭早于 translationd 后台落盘(期间 LanguageAvailability.status 仍为 .supported),应展示后台下载提示并组合受控定时轻轮询(视图消失/切语言/落盘/超时即停)、窗口激活自动重查(如 didBecomeActiveNotification 或 scenePhase == .active)与手动刷新。",
+        "明确检查态 LanguageAvailability 与运行态 TranslationSession 的 preferredStrategy(如 .lowLatency)保持一致。",
+        "解释 SpeechTranscriber.installedLocales 与 AssetInventory.status(forModules:) 的每 App 预留语义差异(每 App 独立配额 maximumReservedLocales 上限 5,未 reserve(locale:) 时返回 .supported 且启动报 SFSpeechErrorDomain Code=10)。",
+        "对 Speech 资产区分三态(本 App 已就绪、系统磁盘已安装待预留、未安装需下载),不静默触发网络下载;当目标 locale 已在 installedLocales(按 Locale.Language.isEquivalent 等效匹配)时允许用户显式操作下零流量调用 AssetInventory.reserve(locale:) 并复查状态,同时妥善处理配额满(tooManyAssetLocalesAllocated)与 AssetInventory.release(reservedLocale:)。",
+        "macOS .formStyle(.grouped) 设置页为语音识别与翻译语言包各自提供带明确标题的 Section 就地展示状态与错误(禁用无标题 Section 贴靠造成视觉错归),并按资产类别与目标语言/语言对作用域绑定错误,在变为 .installed 或切换语言时自动清除陈旧错误。"
+      ]
     }
   ]
 }

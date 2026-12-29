@@ -1,6 +1,6 @@
 # AI Agent Engineering Standards Skills
 
-面向 AI Agent 的工程规范技能集合，覆盖 TypeScript、React、Next.js、移动端、后端、Cloudflare、端到端测试、Python 工具链、Monorepo 初始化和开发任务文档。
+面向 AI Agent 的工程规范技能集合，覆盖 TypeScript、React、Next.js、移动端、后端、Cloudflare、端到端测试、Python 工具链、Monorepo 初始化、游戏开发（Godot 4 3D 与 Bob 程序化 3D 资产）、开发跟进文档、文档站编写和参考仓库管理。
 
 ## 技能列表
 
@@ -13,14 +13,19 @@
 | `expo-router-standards` | Expo Router 应用、文件路由、深链接、平台专用模块和移动端构建校验 |
 | `taro-weapp-standards` | Taro 微信小程序、页面组织、app 配置、WXSS 兼容性和小程序构建校验 |
 | `apple-app-standards` | iOS、iPadOS、macOS、watchOS 原生 Swift/SwiftUI 应用、HIG 与 Liquid Glass、iPhone Duo 折叠屏适配、兼容性、系统 API、Apple Intelligence、Lint、测试与自动化测试、隐私与发布、macOS 官网分发与 Sparkle 更新 |
+| `apple-app-e2e-standards` | Apple 平台原生应用端到端测试：测试分层与边界、XCUITest 页面对象与定位器、测试模式双重保护与系统 API 替身、音频/管线回放 e2e、`xctestplan` 分层与 CI 门禁、隐私与脱敏报告 |
 | `hono-backend-standards` | Hono + TypeScript 后端、JWT、安全、API 契约、错误处理、Drizzle、日志和 Bun 测试 |
 | `tanstack-cloudflare-standards` | TanStack Start + Cloudflare Workers、文件路由、Server Functions、Vite 和 Worker 配置 |
 | `web-e2e-standards` | Playwright 端到端测试:专用测试数据库、外部依赖 stub 与真实服务切换、登录 fixture、web-first 断言、写入/审批不变量与提交前检查 |
 | `design-md` | 从项目源码或公开网站 URL 生成规范化 `DESIGN.md`，提取设计 token、配色、字体、间距、主题与组件样式 |
-| `development-tasks` | 创建和维护可追踪的开发任务文档、依赖、验收条件、进度与验证证据 |
+| `dev-plans` | 开发计划、任务清单、界面/组件/设计附件、决策与修订、缺陷跟进、延后登记簿、规则与经验沉淀、术语表维护及完成归档 |
+| `help-docs-authoring` | 端到端编写与维护 MDX 帮助中心文档站：按模板写作、真实应用截图脱敏与转 webp、SVG 流程图生成与 lint、manifest 同步与提交检查 |
+| `reference-repos` | 将外部 Git 仓库以只读方式克隆到项目 `references/` 目录并保持同步，包含清单登记、只读保护、校验与 submodule 迁移 |
 | `mise-standards` | mise 工具版本、环境变量、任务、锁文件及本地/CI/容器统一入口 |
 | `uv-standards` | uv Python 项目与 workspace 的依赖、锁文件、解释器和虚拟环境维护 |
 | `monorepo-bootstrap` | 使用 mise、Bun 和 uv 初始化或维护 TypeScript + Python 多语言 Monorepo |
+| `godot-3d-standards` | Godot 4 3D 游戏开发规范：VisualRoot 视觉解耦、状态反馈与对象池清理、米制与 -Z 朝向及整数网格模数、导航烘焙、动画与骨骼挂点、面数/渲染器/微信小游戏首包预算、Git 与纯 ASCII 命名 |
+| `bob-game-assets` | 基于 Bob（Bob-Pipe `.pipe`）的代码驱动 3D 游戏资产与同源 2D 透明底 UI 图标生产管线：源码分离、Low-Poly 与 `--scene` 约束、人形骨架/动画/LOD、质量门禁、静态合批与 GLB 边界 |
 
 ## 第三方推荐技能
 
@@ -51,13 +56,18 @@ npx skills add ecafe8/oc-engineering-standards-skills --skill mise-standards
 - 开发 React、Next.js、Expo、Taro 或 TanStack Start 应用
 - 设计、实现或评审前端动效、页面过渡、加载反馈、滚动效果和微交互
 - 开发 iOS、iPadOS、macOS、watchOS 原生应用(Swift、SwiftUI、Xcode)
+- 新增、修改或评审 Apple 原生应用端到端测试（XCUITest 页面对象、测试模式与系统 API 替身、音频/管线回放 e2e、`xctestplan` 与 CI 门禁）
 - 开发 Hono 后端 API
 - 新增、修改或评审 Playwright e2e 用例及其支撑代码(配置、fixtures、support)
 - 管理 mise/uv 工具链，初始化 TypeScript + Python Monorepo
-- 创建、拆分或维护带验收证据的开发任务文档
+- 创建和维护开发计划、任务清单、决策记录、缺陷跟进、延后登记簿、规则/经验文档与术语表
+- 编写或维护 MDX 帮助文档、采集并脱敏界面截图、绘制与校验 SVG 流程图
+- 将外部仓库以只读参考方式引入 `references/`、同步更新、校验只读状态或迁移旧 submodule
 - 进行代码重构、架构设计或代码评审
 - 修改路由、构建配置、别名、认证、数据库或部署配置
 - 从项目源码或公开网站 URL 提取设计系统并生成 `DESIGN.md`
+- 开发、重构或评审 Godot 4 3D 场景、脚本、导航/动画接入与跨端/小游戏包体预算
+- 使用 Bob（`.pipe`）程序化生产 Low-Poly 3D 角色、建筑、模块化地形及同源 2D 透明底 UI 图标
 
 框架专用技能会在确认项目使用对应框架后生效，不会将某个框架的目录或 API 约定错误应用到其他项目。
 
@@ -73,7 +83,7 @@ typescript-standards
 └── hono-backend-standards
 ```
 
-TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`development-tasks`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md` 和 `web-e2e-standards` 可独立使用；它们之间的交叉引用仅为可选补充，不是安装或运行前提。
+TypeScript/React 相关技能按此关系叠加规范。`apple-app-standards`、`apple-app-e2e-standards`、`frontend-motion-standards`、`dev-plans`、`help-docs-authoring`、`reference-repos`、`mise-standards`、`uv-standards`、`monorepo-bootstrap`、`design-md`、`web-e2e-standards`、`godot-3d-standards` 和 `bob-game-assets` 可独立使用；其中 `apple-app-e2e-standards` 可与 `apple-app-standards` 配合使用，它们之间的交叉引用仅为可选补充，不是安装或运行前提。
 
 `monorepo-bootstrap` 在适用时可补充参考 mise 和 uv 维护规范，但自身包含初始化双工作区所需的核心指引。每个 Skill 的参考文件均随其目录存放，并通过相对路径引用。
 
@@ -89,16 +99,26 @@ skills/
 ├── taro-weapp-standards/
 ├── hono-backend-standards/
 ├── apple-app-standards/
+├── apple-app-e2e-standards/
 ├── tanstack-cloudflare-standards/
 ├── web-e2e-standards/
-├── development-tasks/
+├── dev-plans/
+├── help-docs-authoring/
+├── reference-repos/
 ├── mise-standards/
 ├── uv-standards/
 ├── monorepo-bootstrap/
-└── design-md/
+├── design-md/
+├── godot-3d-standards/
+└── bob-game-assets/
+
+templates/
+└── docs/                 # 可选参考的 Vite + React + MDX 双语文档站骨架示例
 ```
 
 每个技能目录都包含 `SKILL.md`，可选包含 `references/`、`scripts/` 和 `evals/`。单独安装时应保留所选技能目录整体，以一并获取它的参考文档和资源。
+
+根目录 `templates/docs/` 为可选参考的 Vite + React + MDX 双语文档站骨架示例（如配合 `help-docs-authoring` 搭建文档站时参考），并非安装或使用任何 Skill 的前提，详见 [templates/docs/README.md](./templates/docs/README.md)。
 
 `design-md` 额外采用渐进式披露结构：`references/` 按源类型拆分参考文档（项目模式、URL 模式、URL 采集协议），`scripts/` 提供可选的能力探测、页面采集与规范校验脚本，`evals/` 提供评测用例。这些脚本是加速器而非前置条件，每个脚本能力都有对应的手工步骤，因此该技能在没有 shell 的 Agent 环境中同样可用。
 
@@ -118,7 +138,7 @@ skills/
 - `SKILL.md` 包含有效的 `name` 和 `description` 元数据。
 - 明确说明适用范围，避免与其他技能职责重复。
 - 示例代码与规范保持一致。
-- 文档和示例默认使用 ASCII 字符，除非确有必要使用其他字符。
+- 中文规范文档使用清晰自然的中文表述；代码标识符、配置键名、命令及明确要求英文的 canonical 产物使用 ASCII。
 - 第三方推荐技能在 `THIRD-PARTY-SKILLS.md` 中维护，需满足其收录标准；不要将第三方技能文件复制进本仓库。
 
 ## 许可证
