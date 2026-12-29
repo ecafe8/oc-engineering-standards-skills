@@ -139,3 +139,28 @@
   - 工作流:`doctor` → `validate`/`plan`(dry run,不写媒体)→ `run`;失败给分类错误码,不留半成品文件。
   - 不做剪辑决策、转录、字幕、调色或音频母带(属生态其他 skill);OVERLAY 仅静态图,视频层属 motion-graphics-skill。
 - 最近核实:2026-12
+
+### emilkowalski/skills
+
+- 来源:[emilkowalski/skills](https://github.com/emilkowalski/skills) · [技能说明与示例](https://aiforui.dev/skills)
+- 许可证:MIT
+- 适用场景:面向设计师和工程师的界面打磨技能集(17 个),按需挑选:
+  - 动效:`emil-design-eng`(主技能)、`animate-expo`、`improve-animations`(评审/审计/查漏/删减/打断/性能)、`choreograph`、`gestures`、`animation-vocabulary`、`apple-design`
+  - 界面质量:`break-ui`(极端数据压测)、`fix-layout-shift`、`mobile-native`
+  - 流程与选型:`prototype`、`ui-research`、`pick-ui-library`、`learn-taste`、`ask-emil`(技能导航)、`ask-sonner`
+  - 语言:`write-swift`
+- 与本仓库 `frontend-motion-standards`、`apple-app-standards` 有部分重叠:自有技能提供工程规范,本条侧重作者的设计判断与专项工作流。
+- 安装:
+
+  ```bash
+  npx skills@latest add emilkowalski/skills                           # 交互式选择
+  npx skills@latest add emilkowalski/skills --skill emil-design-eng   # 只装指定技能
+  ```
+
+  Claude Code 也可用插件市场安装(`/plugin marketplace add emilkowalski/skills`,再 `/plugin install emil@emilkowalski`)。
+
+- 注意事项:
+  - `ask-emil`、`learn-taste`、`pick-ui-library`、`prototype` 设置了 `disable-model-invocation`,需手动调用,不会自动触发。
+  - `pick-ui-library` 按作者个人偏好推荐库,引入前仍应以项目现有技术栈为准。
+  - 从旧版升级时,部分技能已合并,需移除旧副本,见仓库 README。
+- 最近核实:2026-12
