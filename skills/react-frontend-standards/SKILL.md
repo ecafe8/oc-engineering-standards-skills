@@ -8,6 +8,7 @@ description: React + TypeScript 前端编码规范:技术栈(共享组件库 @wo
 对所有代码应用 `typescript-standards`(TypeScript 通用编码规范)。
 
 - 如果是 Next.js 项目,项目结构参考 `nextjs-standards`。
+- 如果是 TanStack Start + Vite/Nitro(Node)全栈项目,项目结构参考 `tanstack-start-standards`。
 - 如果是 TanStack Start + Cloudflare Workers 项目,项目结构参考 `tanstack-cloudflare-standards`。
 
 ## 技术栈
